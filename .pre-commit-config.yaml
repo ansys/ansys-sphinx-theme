@@ -32,7 +32,7 @@ repos:
 
 # this validates our github workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 39478bf2c099a58683d3f1aedf675105318b078d  # frozen: 0.39.0
+  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
@@ -56,12 +56,12 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: ba83fa585bc2e2bf853a8eb50e297c14f0a652b5  # frozen: v1.54.0
+  rev: 766077ded5dfe6fd2b72aae500df37e233aaf1d2  # frozen: v1.54.2
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "31ea340b6f1d06c26485118b1265e49cfc4fb114"  # frozen: v0.0.108
+  rev: "3d5db9d8520eed06d2717bd6f5d9bc1383faddb2"  # frozen: v0.0.114
   hooks:
     - id: ty
