@@ -62,6 +62,6 @@ repos:
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "3d5db9d8520eed06d2717bd6f5d9bc1383faddb2"  # frozen: v0.0.114
+  rev: "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
   hooks:
     - id: ty
