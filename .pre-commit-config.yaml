@@ -4,7 +4,7 @@ ci:
 repos:
 
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: f368fb366ff7f2f808dd324b83a6d32267799e19  # frozen: v0.17.2
+  rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
   hooks:
     - id: ruff
       args: [--fix]
@@ -32,14 +32,14 @@ repos:
 
 # this validates our github workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 39478bf2c099a58683d3f1aedf675105318b078d  # frozen: 0.39.0
+  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
     - id: check-dependabot
 
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 55c5b6a5439abd847613579c6924da750e8b78b2  # frozen: v0.8.0
+  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
   hooks:
   - id: add-license-headers
     files: '(src|doc/source/examples)/.*\.(py)'
@@ -49,7 +49,7 @@ repos:
 
 
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
-  rev: c92afdf2c6ca336aaa8f39e2bd8d48f62dbd8e1f  # frozen: v1.31.1
+  rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
   hooks:
     - id: zizmor
       args:
@@ -58,13 +58,13 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: 00629e48d7dcd22463abe05adc22725e0bd6ea69  # frozen: v1.47.1
+  rev: 766077ded5dfe6fd2b72aae500df37e233aaf1d2  # frozen: v1.54.2
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "ae754a05e63248249a242ce594d8eaa88cbb989d"  # frozen: v0.0.92
+  rev: "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
   hooks:
     - id: ty
 

@@ -1,5 +1,6 @@
 """Sphinx documentation configuration file."""
 
+from importlib.metadata import version as distribution_version
 import os
 from pathlib import Path
 import subprocess
@@ -150,7 +151,7 @@ numpydoc_validation_checks = {
     "RT02",  # The first line of the Returns section should contain only the type
 }
 
-suppress_warnings = ["config.cache"]
+suppress_warnings = ["config.cache", "design.fa-build"]
 
 # The suffix(es) of source filenames.
 source_suffix = ".rst"
@@ -210,7 +211,10 @@ jinja_contexts: dict[str, dict[str, Any]] = {
 
 
 def extract_example_links(
-    repo_fullname: str, path_relative_to_root: str, exclude_files: List[str] = []
+    repo_fullname: str,
+    path_relative_to_root: str,
+    exclude_files: List[str] = [],
+    ref: str = "",
 ) -> List[str]:
     """
     Extract example links from a specific GitHub repository.
@@ -223,6 +227,8 @@ def extract_example_links(
         Path relative to the root of the repository to extract example links from.
     exclude_files : list of str
         A list of files to exclude from the returned example links.
+    ref : str, optional
+        Git reference to read from. Defaults to the repository's default branch.
 
     Returns
     -------
@@ -231,13 +237,15 @@ def extract_example_links(
     """
     g = Github()
     repo = g.get_repo(repo_fullname)
-    contents = repo.get_contents(path_relative_to_root)
+    contents = repo.get_contents(path_relative_to_root, ref=ref)
     if not isinstance(contents, list):
         contents = [contents]
     example_links = []
     for content in contents:
         if content.type == "dir":
-            example_links.extend(extract_example_links(repo_fullname, content.path, exclude_files))
+            example_links.extend(
+                extract_example_links(repo_fullname, content.path, exclude_files, ref=ref)
+            )
         elif content.type == "file":
             if content.name not in exclude_files:
                 example_links.append(content.download_url)
@@ -268,9 +276,11 @@ def download_and_process_files(example_links: List[str]) -> List[str]:
         with open(file_path, "wb") as f:  # noqa: PTH123
             response = requests.get(link)
             content = response.content.decode()
-            lines = content.splitlines()
             # Replace the "target" string with the file name in the example files
-            f.write("\n".join([line.replace("target", file_name) for line in lines]).encode())
+            processed_content = "\n".join(
+                line.replace("target", file_name) for line in content.splitlines()
+            )
+            f.write(f"{processed_content}\n\n".encode())
         file_names.append(file_name)
 
     return file_names
@@ -329,6 +339,7 @@ Download this example as a :download:`Jupyter notebook </{{ env.docname }}.ipynb
         "executablebooks/sphinx-design",
         "docs/snippets/rst",
         exclude_files=["article-info.txt"],
+        ref=f"v{distribution_version('sphinx-design')}",
     )
     file_names = download_and_process_files(example_links)
 
