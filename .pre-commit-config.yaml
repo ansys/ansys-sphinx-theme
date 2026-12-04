@@ -49,7 +49,6 @@ repos:
 
   - id: pyansys-quality-report
     args:
-    - --ignore=RM005
     - --show-all
 
 
