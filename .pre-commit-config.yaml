@@ -47,6 +47,11 @@ repos:
     - --start_year=2021
     - --custom_license=Apache-2.0
 
+  - id: pyansys-quality-report
+    args:
+    - --ignore=RM005
+    - --show-all
+
 
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
   rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
@@ -68,13 +73,3 @@ repos:
   hooks:
     - id: ty
 
-- repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5e97ca56e2fd5940a745fcba5b1fa6569198267f  # frozen: v0.8.3
-  hooks:
-    - id: pyansys-quality-report
-      args:
-      - --ignore=RM005
-      - --show-all
-      verbose: true
-      # args:
-      # - --family=cicd
