@@ -60,7 +60,7 @@ browser-test = [
     "pytest-playwright==0.10.0",
 ]
 type-check = [
-    "ty==0.0.111",
+    "ty==0.0.112",
 ]
 doc = [
     "jupytext==1.19.7",
