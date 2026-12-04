@@ -152,6 +152,7 @@ ignore =[
     "LB005", # Add the documentation label to .github/labels.yml
     "VL005", # ANSYS vocab file missing
     "SEC003", # Add the gitleaks hook to .pre-commit-config.yaml
+    "SEC006", # uv.lock missing
 ]
 
 [tool.towncrier]
