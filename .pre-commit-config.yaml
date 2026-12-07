@@ -35,6 +35,8 @@ repos:
   rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
+    - id: check-dependabot
+
 
 - repo: https://github.com/ansys/pre-commit-hooks
   rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
@@ -44,6 +46,10 @@ repos:
     args:
     - --start_year=2021
     - --custom_license=Apache-2.0
+
+  - id: pyansys-quality-report
+    args:
+    - --show-all
 
 
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
@@ -65,3 +71,4 @@ repos:
   rev: "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
   hooks:
     - id: ty
+
