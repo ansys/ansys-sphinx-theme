@@ -144,6 +144,17 @@ source = ["src"]
 [tool.coverage.report]
 show_missing = true
 
+[tool.pyansys-quality-report]
+ignore =[
+    "RM005", # Installation instructions are in the getting started guide, not a README section.
+    "PM026", # The check does not recognize this project's sphinx-theme-builder backend.
+    "DOC006", # The API reference is in the examples rather than the documentation index.
+    "LB005", # The repository uses the "docs" label instead of "documentation".
+    "VL005", # The ANSYS vocabulary does not need a reject.txt file for this repository.
+    "SEC003", # Gitleaks is not configured as a pre-commit hook.
+    "SEC006", # No uv.lock is committed for this sphinx-theme-builder project.
+]
+
 [tool.towncrier]
 directory = "doc/changelog.d"
 filename = "doc/source/changelog.rst"
