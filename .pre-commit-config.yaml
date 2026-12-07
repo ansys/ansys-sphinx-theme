@@ -39,7 +39,7 @@ repos:
 
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
   - id: add-license-headers
     files: '(src|doc/source/examples)/.*\.(py)'
@@ -62,13 +62,13 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: 766077ded5dfe6fd2b72aae500df37e233aaf1d2  # frozen: v1.54.2
+  rev: 288655c76c76169ec9eec14483736119f18425f0  # frozen: v1.54.5
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
+  rev: "215bb92118226d035c9249075d1fe9808f8482f2"  # frozen: v1.2.0
   hooks:
     - id: ty
 
