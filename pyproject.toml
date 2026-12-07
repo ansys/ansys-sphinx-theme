@@ -146,13 +146,13 @@ show_missing = true
 
 [tool.pyansys-quality-report]
 ignore =[
-    "RM005", # readme has an installation section
-    "PM026", # The project uses a supported modern build backend
-    "DOC006", # The index page has an API reference section.
-    "LB005", # Add the documentation label to .github/labels.yml
-    "VL005", # ANSYS vocab file missing
-    "SEC003", # Add the gitleaks hook to .pre-commit-config.yaml
-    "SEC006", # uv.lock missing
+    "RM005", # Installation instructions are provided in the getting started guide.
+    "PM026", # The project uses sphinx-theme-builder as its build backend.
+    "DOC006", # The API reference is provided in the examples.
+    "LB005", # The documentation label is named "docs".
+    "VL005", # The ANSYS vocabulary does not require a reject.txt file.
+    "SEC003", # The Gitleaks hook is not included in the pre-commit configuration.
+    "SEC006", # No uv.lock for sphinx-theme-builder
 ]
 
 [tool.towncrier]
