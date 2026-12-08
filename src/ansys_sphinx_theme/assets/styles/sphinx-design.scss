@@ -27,20 +27,43 @@ $border-radius: var(--ast-sphinx-design-border-radius);
  *
  * Badges must stay readable on page and card backgrounds in both themes.
  * `--sd-color-secondary` equals the card background so secondary buttons blend
- * into cards, so badges use their own secondary color. Fills that match the
- * background get a neutral edge, and outlines that would vanish use a neutral
- * gray.
+ * into cards, so badges use their own secondary color. Most fills and outlines
+ * that match the background get a neutral edge.
  */
 .sd-badge {
   --sd-color-secondary: var(--ast-sd-badge-secondary);
   --sd-color-secondary-highlight: var(--ast-sd-badge-secondary-highlight);
-  --sd-color-success: var(--ast-sd-badge-success);
-  --sd-color-success-highlight: var(--ast-sd-badge-success-highlight);
-  --sd-color-success-text: var(--ast-sd-badge-success-text);
+  --sd-color-muted: var(--ast-admonition-neutral-icon);
+  --sd-color-muted-highlight: var(--ast-admonition-neutral-icon);
+  --sd-color-muted-text: var(--ast-color-sphinx-design-background);
+  --sd-color-success-text: var(--sd-color-white);
+  --sd-color-info-text: var(--sd-color-white);
+  --sd-color-warning-text: var(--sd-color-black);
+  --sd-color-danger-text: var(--sd-color-white);
+
+  @each $color in (success, info, warning, danger) {
+    --sd-color-#{$color}: var(--ast-admonition-#{$color}-icon);
+    --sd-color-#{$color}-highlight: var(--ast-admonition-#{$color}-icon);
+
+    &.sd-outline-#{$color} {
+      --sd-color-#{$color}: var(--ast-admonition-#{$color}-border);
+      --sd-color-#{$color}-highlight: var(--ast-admonition-#{$color}-icon);
+
+      &,
+      &:hover,
+      &:focus {
+        color: var(--ast-color-text) !important;
+      }
+    }
+  }
 
   &.sd-outline-secondary {
     --sd-color-secondary: var(--ast-sd-badge-secondary-outline);
     --sd-color-secondary-highlight: var(--ast-sd-badge-secondary-outline);
+  }
+
+  &.sd-outline-white {
+    --sd-color-white-highlight: var(--sd-color-white);
   }
 
   &.sd-bg-secondary {
@@ -48,31 +71,33 @@ $border-radius: var(--ast-sphinx-design-border-radius);
   }
 }
 
-html[data-theme="light"] .sd-badge {
-  &.sd-outline-warning {
-    --sd-color-warning: var(--ast-sd-badge-warning-outline);
-    --sd-color-warning-highlight: var(--ast-sd-badge-warning-outline);
-  }
-
-  &.sd-outline-light,
-  &.sd-outline-white {
+html[data-theme="light"] .sd-badge,
+html[data-mode="light"] .sd-badge {
+  &.sd-outline-light {
     --sd-color-light: var(--ast-sd-badge-secondary-outline);
     --sd-color-light-highlight: var(--ast-sd-badge-secondary-outline);
-    --sd-color-white: var(--ast-sd-badge-secondary-outline);
-    --sd-color-white-highlight: var(--ast-sd-badge-secondary-outline);
+  }
+
+  &.sd-outline-white {
+    &,
+    &:hover,
+    &:focus {
+      color: var(--ast-sd-badge-secondary-outline) !important;
+    }
   }
 
   &.sd-bg-light,
-  &.sd-bg-white {
+  &.sd-bg-warning {
     box-shadow: inset 0 0 0 1px var(--ast-sd-badge-edge);
+  }
+
+  &.sd-bg-white {
+    box-shadow: inset 0 0 0 1px var(--sd-color-white);
   }
 }
 
-html[data-theme="dark"] .sd-badge {
-  --sd-color-info: var(--ast-sd-badge-info);
-  --sd-color-info-highlight: var(--ast-sd-badge-info-highlight);
-  --sd-color-info-text: var(--ast-sd-badge-info-text);
-
+html[data-theme="dark"] .sd-badge,
+html[data-mode="dark"] .sd-badge {
   &.sd-outline-dark,
   &.sd-outline-black {
     --sd-color-dark: var(--ast-sd-badge-secondary-outline);
@@ -82,9 +107,20 @@ html[data-theme="dark"] .sd-badge {
   }
 
   &.sd-bg-dark,
-  &.sd-bg-black {
+  &.sd-bg-black,
+  &.sd-bg-success,
+  &.sd-bg-danger {
     box-shadow: inset 0 0 0 1px var(--ast-sd-badge-edge);
   }
+}
+
+a.sd-badge:hover {
+  text-decoration: underline;
+}
+
+html[data-theme] a.sd-badge:focus-visible,
+html[data-mode] a.sd-badge:focus-visible {
+  box-shadow: var(--ast-ring-shadow-focused);
 }
 
 /**
