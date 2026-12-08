@@ -2,7 +2,7 @@
  * @file search-main.js
  * @description Main search logic for the documentation site. Handles search index
  * loading, filtering, and UI updates. Uses Fuse.js for fuzzy searching and
- * IndexedDB for caching search data.
+ * IndexedDB for caching external search data.
  */
 
 const SEARCH_BAR = document.getElementById("search-bar");
@@ -108,19 +108,20 @@ require(["fuse"], function (Fuse) {
     }
 
     try {
-      const cacheKey = "main-search-index";
-      let data = await getFromIDB(cacheKey);
-      if (!data) {
-        const response = await fetch(SEARCH_FILE);
-        data = await response.json();
-        await saveToIDB(cacheKey, data);
+      const response = await fetch(SEARCH_FILE, { cache: "no-cache" });
+      if (!response.ok) {
+        throw new Error(`Failed to load search index: HTTP ${response.status}`);
       }
+      const data = await response.json();
       searchData = data;
       fuse = new Fuse(searchData, SEARCH_OPTIONS);
 
       // Render filter UI immediately after the main index is ready.
       // External library fetch failures should not block sidebar rendering.
       showObjectIdDropdown();
+      if (document.getElementById("search-input").value.trim()) {
+        performSearch();
+      }
 
       // Load library search data
       const allLibs = Object.keys(EXTRA_SOURCES);
