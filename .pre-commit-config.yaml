@@ -62,13 +62,13 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: 766077ded5dfe6fd2b72aae500df37e233aaf1d2  # frozen: v1.54.2
+  rev: 288655c76c76169ec9eec14483736119f18425f0  # frozen: v1.54.5
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "fd00f93b7c358efd655079ccb094c0dc2afef32b"  # frozen: v1.0.0
+  rev: "4f95673fcf4d78d223a13c134eb6b1a4415ff877"  # frozen: v1.1.0
   hooks:
     - id: ty
 
