@@ -15,6 +15,10 @@
 
 :root {
   /** Ansys specific changes to the theme */
+  --pst-header-height: 5rem;
+  /* Keep the article header independent of the taller navigation bar. */
+  --pst-header-article-height: calc(4rem * 2 / 3);
+
   /**
   * Ansys Font family
   *

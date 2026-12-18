@@ -76,6 +76,18 @@ def test_navigation_bar_is_present(page: Page) -> None:
     expect(page.locator('nav, [role="navigation"]').first).to_be_attached()
 
 
+def test_desktop_navigation_bar_height(page: Page) -> None:
+    """Keep the desktop navigation and article headers at their original heights."""
+    page.set_viewport_size({"width": 1440, "height": 900})
+    open_page(page)
+    header = page.locator(".bd-header").bounding_box()
+    assert header is not None
+    assert header["height"] == pytest.approx(80, abs=1)
+    article_header = page.locator(".bd-header-article").bounding_box()
+    assert article_header is not None
+    assert article_header["height"] == pytest.approx(128 / 3, abs=1)
+
+
 @pytest.mark.parametrize("path", ("", "user-guide.html"))
 def test_sidebar_has_links(page: Page, path: str) -> None:
     """Verify the primary sidebar is rendered and contains links.
