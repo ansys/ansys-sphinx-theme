@@ -65,7 +65,7 @@ type-check = [
 doc = [
     "jupytext==1.19.8",
     "nbsphinx==0.9.8",
-    "notebook==7.6.5",
+    "notebook==7.6.6",
     "numpydoc==1.11.0",
     "pandas==3.1.2",
     "Pillow>=9.0",
@@ -82,7 +82,7 @@ doc = [
     "sphinx-jinja==2.0.2",
     "sphinx-notfound-page==1.1.0",
     "sphinx-theme-builder[cli]==0.3.2",
-    "tox==4.67.21",
+    "tox==4.68.3",
     "pydantic==2.14.4"
 ]
 [project.entry-points."sphinx.html_themes"]
