@@ -275,6 +275,155 @@ def test_sphinx_design_component_renders(page: Page, selector: str) -> None:
     expect(page.locator(selector).first).to_be_attached()
 
 
+def _contrast_ratio(first: str, second: str) -> float:
+    def luminance(color: str) -> float:
+        channels = [int(value) / 255 for value in re.findall(r"\d+", color)[:3]]
+        assert len(channels) == 3, f"Expected an RGB color, got {color!r}"
+        linear = [
+            value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+            for value in channels
+        ]
+        return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+@pytest.mark.parametrize("attribute", ("data-theme", "data-mode"))
+@pytest.mark.parametrize("theme", ("light", "dark"))
+def test_sphinx_design_badge_contrast(page: Page, attribute: str, theme: str) -> None:
+    """Check all badge colors on page and card surfaces, including linked states."""
+    open_page(page, SPHINX_DESIGN_PAGE)
+    expect(page.locator(".sd-badge").first).to_be_attached()
+    expect(page.locator("a.sd-badge").first).to_be_attached()
+    page.evaluate(
+        """({attribute, theme}) => {
+            const root = document.documentElement;
+            root.removeAttribute('data-theme');
+            root.removeAttribute('data-mode');
+            root.setAttribute(attribute, theme);
+            const content = document.querySelector('.bd-content');
+            const colors = [
+                'primary', 'secondary', 'success', 'info', 'warning', 'danger',
+                'light', 'muted', 'dark', 'white', 'black'
+            ];
+            for (const surface of ['page', 'card']) {
+                const container = document.createElement('div');
+                container.className = surface === 'card' ? 'sd-card' : '';
+                container.style.backgroundColor = surface === 'card'
+                    ? 'var(--ast-color-sphinx-design-background)'
+                    : 'var(--pst-color-background)';
+                for (const color of colors) {
+                    for (const variant of ['fill', 'outline']) {
+                        const badge = document.createElement('a');
+                        badge.className = variant === 'fill'
+                            ? `sd-sphinx-override sd-badge sd-bg-${color} sd-bg-text-${color}`
+                            : `sd-sphinx-override sd-badge sd-outline-${color} sd-text-${color}`;
+                        badge.href = '#';
+                        badge.textContent = color;
+                        badge.dataset.badge = `${surface}-${color}-${variant}`;
+                        container.append(badge);
+                    }
+                }
+                content.append(container);
+            }
+        }""",
+        {"attribute": attribute, "theme": theme},
+    )
+    results = page.locator("[data-badge]").evaluate_all(
+        """badges => badges.map(badge => {
+            const style = getComputedStyle(badge);
+            return {
+                name: badge.dataset.badge,
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderColor,
+                surface: getComputedStyle(badge.parentElement).backgroundColor,
+                shadow: style.boxShadow,
+            };
+        })"""
+    )
+    for result in results:
+        background = result["background"]
+        if background == "rgba(0, 0, 0, 0)":
+            background = result["surface"]
+        ratio = _contrast_ratio(result["color"], background)
+        assert ratio >= 4.5, f"{theme}/{attribute}/{result['name']}: {ratio:.2f}"
+        if theme == "light" and result["name"].endswith("-white-fill"):
+            assert "rgb(255, 255, 255)" in result["shadow"]
+        elif result["shadow"] != "none":
+            edge = re.search(r"rgba?\([^)]*\)", result["shadow"])
+            assert edge is not None
+            assert _contrast_ratio(edge.group(), result["surface"]) >= 3
+        if result["name"].endswith("-white-outline"):
+            assert result["border"] == "rgb(255, 255, 255)"
+
+    white_outline = page.locator('[data-badge="card-white-outline"]')
+    white_outline.hover()
+    assert white_outline.evaluate("badge => getComputedStyle(badge).borderColor") == (
+        "rgb(255, 255, 255)"
+    )
+
+    admonition_colors = page.evaluate(
+        """() => {
+            const probe = document.createElement('span');
+            document.body.append(probe);
+            const colors = {};
+            for (const name of ['success', 'info', 'warning', 'danger', 'neutral']) {
+                probe.style.color = `var(--ast-admonition-${name}-icon)`;
+                const icon = getComputedStyle(probe).color;
+                probe.style.color = `var(--ast-admonition-${name}-border)`;
+                colors[name] = {icon, border: getComputedStyle(probe).color};
+            }
+            probe.remove();
+            return colors;
+        }"""
+    )
+    muted = next(result for result in results if result["name"] == "page-muted-fill")
+    assert muted["background"] == admonition_colors.pop("neutral")["icon"]
+    for name, colors in admonition_colors.items():
+        filled = next(result for result in results if result["name"] == f"page-{name}-fill")
+        outlined = next(result for result in results if result["name"] == f"page-{name}-outline")
+        assert filled["background"] == colors["icon"]
+        assert outlined["border"] == colors["border"]
+        assert outlined["shadow"] == "none"
+
+    for color in ("secondary", "success", "info", "warning", "danger", "muted"):
+        for variant in ("fill", "outline"):
+            badge = page.locator(f'[data-badge="card-{color}-{variant}"]')
+            badge.hover()
+            assert "underline" in badge.evaluate(
+                "badge => getComputedStyle(badge).textDecorationLine"
+            )
+            colors = badge.evaluate(
+                """badge => {
+                    const style = getComputedStyle(badge);
+                    return [style.color, style.backgroundColor,
+                            getComputedStyle(badge.parentElement).backgroundColor];
+                }"""
+            )
+            background = colors[2] if colors[1] == "rgba(0, 0, 0, 0)" else colors[1]
+            assert _contrast_ratio(colors[0], background) >= 4.5, (
+                f"{theme}/{attribute}/{color}/{variant} hover"
+            )
+            previous_shadow = badge.evaluate("badge => getComputedStyle(badge).boxShadow")
+            badge.focus()
+            assert badge.evaluate("badge => badge.matches(':focus-visible')")
+            focus_shadow, foreground, background, surface = badge.evaluate(
+                """badge => {
+                    const style = getComputedStyle(badge);
+                    return [style.boxShadow, style.color, style.backgroundColor,
+                            getComputedStyle(badge.parentElement).backgroundColor];
+                }"""
+            )
+            assert focus_shadow != "none" and focus_shadow != previous_shadow
+            ring_colors = re.findall(r"rgba?\([^)]*\)", focus_shadow)
+            assert ring_colors and _contrast_ratio(ring_colors[-1], surface) >= 3
+            if background == "rgba(0, 0, 0, 0)":
+                background = surface
+            assert _contrast_ratio(foreground, background) >= 4.5
+
+
 def test_clickable_card_navigation(page: Page) -> None:
     """Verify a clickable sphinx-design card navigates to its link.
 
