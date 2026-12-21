@@ -154,6 +154,7 @@ ignore =[
     "VL005", # The ANSYS vocabulary does not need a reject.txt file for this repository.
     "SEC003", # Gitleaks is not configured as a pre-commit hook.
     "SEC006", # No uv.lock is committed for this sphinx-theme-builder project.
+    "SEC007", # This project does not commit a lockfile; uv enforces the release-age policy.
 ]
 
 [tool.towncrier]
