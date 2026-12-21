@@ -136,6 +136,7 @@ force-sort-within-sections = true
 "import-not-found" = "ignore"
 
 [tool.uv]
+exclude-newer = "7 days"
 required-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.coverage.run]
