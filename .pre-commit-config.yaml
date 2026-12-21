@@ -1,7 +1,7 @@
 repos:
 
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+  rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
   hooks:
     - id: ruff
       args: [--fix]
@@ -36,7 +36,7 @@ repos:
 
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
   - id: add-license-headers
     files: '(src|doc/source/examples)/.*\.(py)'
@@ -59,13 +59,13 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: 288655c76c76169ec9eec14483736119f18425f0  # frozen: v1.54.5
+  rev: bc48d0c079c4355040aa3bd38b1a2de55114a973  # frozen: v1.54.8
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "4f95673fcf4d78d223a13c134eb6b1a4415ff877"  # frozen: v1.1.0
+  rev: "ea59141dc67af79cd17c920e5f145b706af5442e"  # frozen: v1.4.0
   hooks:
     - id: ty
 
