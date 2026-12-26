@@ -1,7 +1,7 @@
 repos:
 
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
+  rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
   hooks:
     - id: ruff
       args: [--fix]
@@ -59,13 +59,13 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: bc48d0c079c4355040aa3bd38b1a2de55114a973  # frozen: v1.54.8
+  rev: 83bf7c4c28c4cb9d99d063fbbb5e337f033f8db6  # frozen: v1.54.9
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
 
 - repo: https://github.com/astral-sh/ty-pre-commit
-  rev: "ea59141dc67af79cd17c920e5f145b706af5442e"  # frozen: v1.4.0
+  rev: "f9a43c7988c5e69c3889462b567eafc3524a8f23"  # frozen: v1.5.0
   hooks:
     - id: ty
 
