@@ -73,7 +73,7 @@ doc = [
     "PyGitHub==2.11.0",
     "pyvista[jupyter]==0.49.3",
     "PyYAML==6.0.5",
-    "quarto-cli==1.11.9",
+    "quarto-cli==1.11.10",
     "requests==2.34.2",
     "sphinx-autoapi==3.9.0",
     "sphinx-copybutton==0.5.2",

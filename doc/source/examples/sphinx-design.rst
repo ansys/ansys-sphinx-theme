@@ -31,6 +31,7 @@ This project is licensed under the MIT License.
     This directive renders as follows:
 
     .. include:: sphinx_examples/{{ filename }}
+       :parser: rst
 
     .. raw:: html
 
