@@ -1,0 +1,71 @@
+[
+    {
+        "name": "F:ansys_sphinx_theme.examples.sample_func.func"
+    },
+    {
+        "name": "F:ansys_sphinx_theme.examples.type_hint_example.type_hint_func"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.Complex.abs"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.Complex.imag"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.Complex.real"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.ExampleClass.example_method"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.ExampleClass.readonly_property"
+    },
+    {
+        "name": "M:ansys_sphinx_theme.examples.samples.ExampleClass.readwrite_property"
+    },
+    {
+        "name": "MOD:ansys_sphinx_theme.examples"
+    },
+    {
+        "name": "MOD:ansys_sphinx_theme.examples.sample_func"
+    },
+    {
+        "name": "MOD:ansys_sphinx_theme.examples.samples"
+    },
+    {
+        "name": "MOD:ansys_sphinx_theme.examples.type_hint_example"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExampleDataClass.value"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExampleDataClass.value_with_default"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExampleDataClass.value_with_default_field"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExamplePydanticClass.value"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExamplePydanticClass.value_with_constraints"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExamplePydanticClass.value_with_default1"
+    },
+    {
+        "name": "P:ansys_sphinx_theme.examples.samples.ExamplePydanticClass.value_with_default2"
+    },
+    {
+        "name": "T:ansys_sphinx_theme.examples.samples.Complex"
+    },
+    {
+        "name": "T:ansys_sphinx_theme.examples.samples.ExampleClass"
+    },
+    {
+        "name": "T:ansys_sphinx_theme.examples.samples.ExampleDataClass"
+    },
+    {
+        "name": "T:ansys_sphinx_theme.examples.samples.ExamplePydanticClass"
+    }
+]

@@ -8,6 +8,671 @@ Release notes
 
 .. towncrier release notes start
 
+`1.12.1 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.12.1>`_ (October 26, 2026)
+===============================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Docs: add documentation for news and resources option
+          - `#1192 <https://github.com/ansys/ansys-sphinx-theme/pull/1192>`_
+
+
+`1.12.0 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.12.0>`_ (October 22, 2026)
+===============================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Feat: news and resources architecture
+          - `#1041 <https://github.com/ansys/ansys-sphinx-theme/pull/1041>`_
+
+        * - Fix: show actual section title in sidebar
+          - `#1101 <https://github.com/ansys/ansys-sphinx-theme/pull/1101>`_
+
+        * - Chore(version): bump version 1.12.dev0
+          - `#1116 <https://github.com/ansys/ansys-sphinx-theme/pull/1116>`_
+
+        * - Feat: migrate browser tests from JavaScript playwright to Python playwright
+          - `#1165 <https://github.com/ansys/ansys-sphinx-theme/pull/1165>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Build: update pydata-sphinx-theme requirement from <0.21,>=0.15.4 to >=0.15.4,<0.22
+          - `#1112 <https://github.com/ansys/ansys-sphinx-theme/pull/1112>`_
+
+        * - Build: bump pydantic from 2.13.4 to 2.13.5
+          - `#1114 <https://github.com/ansys/ansys-sphinx-theme/pull/1114>`_
+
+        * - Build: bump ty from 0.0.75 to 0.0.77
+          - `#1119 <https://github.com/ansys/ansys-sphinx-theme/pull/1119>`_
+
+        * - Build: bump tox from 4.60.1 to 4.61.1
+          - `#1120 <https://github.com/ansys/ansys-sphinx-theme/pull/1120>`_
+
+        * - Build: bump tox from 4.61.1 to 4.61.2
+          - `#1125 <https://github.com/ansys/ansys-sphinx-theme/pull/1125>`_
+
+        * - Build: bump ty from 0.0.77 to 0.0.78
+          - `#1126 <https://github.com/ansys/ansys-sphinx-theme/pull/1126>`_
+
+        * - Build: bump tox from 4.61.2 to 4.61.3
+          - `#1128 <https://github.com/ansys/ansys-sphinx-theme/pull/1128>`_
+
+        * - Build: bump ty from 0.0.78 to 0.0.79
+          - `#1129 <https://github.com/ansys/ansys-sphinx-theme/pull/1129>`_
+
+        * - Build: bump ty from 0.0.79 to 0.0.80
+          - `#1131 <https://github.com/ansys/ansys-sphinx-theme/pull/1131>`_
+
+        * - Build: bump tox from 4.61.3 to 4.61.4
+          - `#1132 <https://github.com/ansys/ansys-sphinx-theme/pull/1132>`_
+
+        * - Build: bump pyvista from 0.48.4 to 0.49.0
+          - `#1133 <https://github.com/ansys/ansys-sphinx-theme/pull/1133>`_
+
+        * - Build: bump ty from 0.0.80 to 0.0.81
+          - `#1135 <https://github.com/ansys/ansys-sphinx-theme/pull/1135>`_
+
+        * - Build: bump ty from 0.0.81 to 0.0.82
+          - `#1138 <https://github.com/ansys/ansys-sphinx-theme/pull/1138>`_
+
+        * - Build: bump tox from 4.61.4 to 4.61.5
+          - `#1139 <https://github.com/ansys/ansys-sphinx-theme/pull/1139>`_
+
+        * - Build: bump numpydoc from 1.10.0 to 1.11.0
+          - `#1140 <https://github.com/ansys/ansys-sphinx-theme/pull/1140>`_
+
+        * - Build: bump pandas from 3.0.5 to 3.0.6
+          - `#1141 <https://github.com/ansys/ansys-sphinx-theme/pull/1141>`_
+
+        * - Build: bump sphinx-gallery from 0.21.0 to 0.22.0
+          - `#1142 <https://github.com/ansys/ansys-sphinx-theme/pull/1142>`_
+
+        * - Build: bump sphinx-gallery from 0.22.0 to 0.22.1
+          - `#1143 <https://github.com/ansys/ansys-sphinx-theme/pull/1143>`_
+
+        * - Build: bump plotly from 6.9.0 to 7.0.0
+          - `#1144 <https://github.com/ansys/ansys-sphinx-theme/pull/1144>`_
+
+        * - Build: bump tox from 4.61.5 to 4.63.0
+          - `#1145 <https://github.com/ansys/ansys-sphinx-theme/pull/1145>`_
+
+        * - Build: bump notebook from 7.6.2 to 7.6.3
+          - `#1146 <https://github.com/ansys/ansys-sphinx-theme/pull/1146>`_
+
+        * - Build: bump ty from 0.0.82 to 0.0.83
+          - `#1147 <https://github.com/ansys/ansys-sphinx-theme/pull/1147>`_
+
+        * - Build: bump plotly from 7.0.0 to 7.1.0
+          - `#1148 <https://github.com/ansys/ansys-sphinx-theme/pull/1148>`_
+
+        * - Build: bump ty from 0.0.83 to 0.0.84
+          - `#1152 <https://github.com/ansys/ansys-sphinx-theme/pull/1152>`_
+
+        * - Build: bump tox from 4.63.0 to 4.64.0
+          - `#1153 <https://github.com/ansys/ansys-sphinx-theme/pull/1153>`_
+
+        * - Build: bump tox from 4.64.0 to 4.64.3
+          - `#1154 <https://github.com/ansys/ansys-sphinx-theme/pull/1154>`_
+
+        * - Build: update pydata-sphinx-theme requirement from <0.22,>=0.15.4 to >=0.15.4,<0.23
+          - `#1155 <https://github.com/ansys/ansys-sphinx-theme/pull/1155>`_
+
+        * - Build: bump tox from 4.64.3 to 4.64.5
+          - `#1156 <https://github.com/ansys/ansys-sphinx-theme/pull/1156>`_
+
+        * - Build: bump tox from 4.64.5 to 4.64.7
+          - `#1158 <https://github.com/ansys/ansys-sphinx-theme/pull/1158>`_
+
+        * - Build: bump tox from 4.64.7 to 4.64.8
+          - `#1160 <https://github.com/ansys/ansys-sphinx-theme/pull/1160>`_
+
+        * - Build: bump jupytext from 1.19.5 to 1.19.6
+          - `#1161 <https://github.com/ansys/ansys-sphinx-theme/pull/1161>`_
+
+        * - Build: bump ty from 0.0.84 to 0.0.85
+          - `#1162 <https://github.com/ansys/ansys-sphinx-theme/pull/1162>`_
+
+        * - Build: bump tox from 4.64.8 to 4.64.9
+          - `#1163 <https://github.com/ansys/ansys-sphinx-theme/pull/1163>`_
+
+        * - Build: bump quarto-cli from 1.10.18 to 1.10.19
+          - `#1167 <https://github.com/ansys/ansys-sphinx-theme/pull/1167>`_
+
+        * - Build: bump tox from 4.64.9 to 4.64.10
+          - `#1168 <https://github.com/ansys/ansys-sphinx-theme/pull/1168>`_
+
+        * - Build: bump ty from 0.0.85 to 0.0.86
+          - `#1171 <https://github.com/ansys/ansys-sphinx-theme/pull/1171>`_
+
+        * - Build: bump pydantic from 2.13.5 to 2.14.0
+          - `#1172 <https://github.com/ansys/ansys-sphinx-theme/pull/1172>`_
+
+        * - Build: update pydata-sphinx-theme requirement from <0.23,>=0.15.4 to >=0.15.4,<0.24
+          - `#1173 <https://github.com/ansys/ansys-sphinx-theme/pull/1173>`_
+
+        * - Build: bump pyvista from 0.49.0 to 0.49.1
+          - `#1175 <https://github.com/ansys/ansys-sphinx-theme/pull/1175>`_
+
+        * - Build: bump pydantic from 2.14.0 to 2.14.1
+          - `#1176 <https://github.com/ansys/ansys-sphinx-theme/pull/1176>`_
+
+        * - Build: bump tox from 4.64.10 to 4.65.3
+          - `#1177 <https://github.com/ansys/ansys-sphinx-theme/pull/1177>`_
+
+        * - Build: bump ty from 0.0.86 to 0.0.87
+          - `#1178 <https://github.com/ansys/ansys-sphinx-theme/pull/1178>`_
+
+        * - Build: bump tox from 4.65.3 to 4.65.5
+          - `#1180 <https://github.com/ansys/ansys-sphinx-theme/pull/1180>`_
+
+        * - Build: bump tox from 4.65.5 to 4.65.6
+          - `#1181 <https://github.com/ansys/ansys-sphinx-theme/pull/1181>`_
+
+        * - Build: bump ty from 0.0.87 to 0.0.88
+          - `#1182 <https://github.com/ansys/ansys-sphinx-theme/pull/1182>`_
+
+        * - Build: bump ty from 0.0.88 to 0.0.89
+          - `#1185 <https://github.com/ansys/ansys-sphinx-theme/pull/1185>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Ci: bump the actions group with 14 updates
+          - `#1115 <https://github.com/ansys/ansys-sphinx-theme/pull/1115>`_, `#1127 <https://github.com/ansys/ansys-sphinx-theme/pull/1127>`_
+
+        * - Chore: pre-commit automatic update
+          - `#1124 <https://github.com/ansys/ansys-sphinx-theme/pull/1124>`_, `#1130 <https://github.com/ansys/ansys-sphinx-theme/pull/1130>`_, `#1137 <https://github.com/ansys/ansys-sphinx-theme/pull/1137>`_, `#1151 <https://github.com/ansys/ansys-sphinx-theme/pull/1151>`_, `#1157 <https://github.com/ansys/ansys-sphinx-theme/pull/1157>`_, `#1164 <https://github.com/ansys/ansys-sphinx-theme/pull/1164>`_, `#1179 <https://github.com/ansys/ansys-sphinx-theme/pull/1179>`_
+
+        * - Ci: bump astral-sh/setup-uv from 10.0.1 to 10.1.0 in the actions group
+          - `#1134 <https://github.com/ansys/ansys-sphinx-theme/pull/1134>`_
+
+        * - Ci: bump astral-sh/setup-uv from 10.1.0 to 10.2.0 in the actions group
+          - `#1149 <https://github.com/ansys/ansys-sphinx-theme/pull/1149>`_
+
+        * - Ci: bump the actions group across 1 directory with 4 updates
+          - `#1174 <https://github.com/ansys/ansys-sphinx-theme/pull/1174>`_
+
+
+  .. tab-item:: Miscellaneous
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Chore: update CHANGELOG for v1.11.0
+          - `#1113 <https://github.com/ansys/ansys-sphinx-theme/pull/1113>`_
+
+        * - Fix: dark theme search sidebar
+          - `#1118 <https://github.com/ansys/ansys-sphinx-theme/pull/1118>`_
+
+        * - Docs: add pull request template
+          - `#1121 <https://github.com/ansys/ansys-sphinx-theme/pull/1121>`_
+
+        * - Docs: add guidelines for js, css and html
+          - `#1122 <https://github.com/ansys/ansys-sphinx-theme/pull/1122>`_
+
+        * - Docs: fix \`notebook\` examples plot
+          - `#1136 <https://github.com/ansys/ansys-sphinx-theme/pull/1136>`_
+
+        * - Fix: improve readability by lowering  opacity in code blocks
+          - `#1150 <https://github.com/ansys/ansys-sphinx-theme/pull/1150>`_
+
+        * - Maint: remove unwanted \`doc-build\` dependency
+          - `#1170 <https://github.com/ansys/ansys-sphinx-theme/pull/1170>`_
+
+        * - Fix: add an environment variable for the port in tests
+          - `#1184 <https://github.com/ansys/ansys-sphinx-theme/pull/1184>`_
+
+
+`1.11.0 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.11.0>`_ (September 02, 2026)
+=================================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Feat: add weighted score
+          - `#928 <https://github.com/ansys/ansys-sphinx-theme/pull/928>`_
+
+        * - Migrate to \`ty-pre-commit\` hook
+          - `#1082 <https://github.com/ansys/ansys-sphinx-theme/pull/1082>`_
+
+        * - Feat: adding MCP Server banner feature
+          - `#1105 <https://github.com/ansys/ansys-sphinx-theme/pull/1105>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump ty from 0.0.65 to 0.0.67
+          - `#1086 <https://github.com/ansys/ansys-sphinx-theme/pull/1086>`_
+
+        * - Bump notebook from 7.6.1 to 7.6.2
+          - `#1089 <https://github.com/ansys/ansys-sphinx-theme/pull/1089>`_
+
+        * - Build: bump ty from 0.0.67 to 0.0.70
+          - `#1090 <https://github.com/ansys/ansys-sphinx-theme/pull/1090>`_
+
+        * - Build: bump tox from 4.58.0 to 4.59.0
+          - `#1092 <https://github.com/ansys/ansys-sphinx-theme/pull/1092>`_
+
+        * - Build: bump ty from 0.0.70 to 0.0.71
+          - `#1094 <https://github.com/ansys/ansys-sphinx-theme/pull/1094>`_
+
+        * - Build: bump ty from 0.0.71 to 0.0.72
+          - `#1096 <https://github.com/ansys/ansys-sphinx-theme/pull/1096>`_
+
+        * - Build: bump tox from 4.59.0 to 4.60.0
+          - `#1097 <https://github.com/ansys/ansys-sphinx-theme/pull/1097>`_
+
+        * - Build: bump ty from 0.0.72 to 0.0.73
+          - `#1100 <https://github.com/ansys/ansys-sphinx-theme/pull/1100>`_
+
+        * - Build: bump pygithub from 2.9.1 to 2.10.0
+          - `#1102 <https://github.com/ansys/ansys-sphinx-theme/pull/1102>`_
+
+        * - Build: bump sphinx-autoapi from 3.8.0 to 3.8.1
+          - `#1106 <https://github.com/ansys/ansys-sphinx-theme/pull/1106>`_
+
+        * - Build: bump tox from 4.60.0 to 4.60.1
+          - `#1107 <https://github.com/ansys/ansys-sphinx-theme/pull/1107>`_
+
+        * - Build: bump ty from 0.0.73 to 0.0.75
+          - `#1109 <https://github.com/ansys/ansys-sphinx-theme/pull/1109>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v1.10.0
+          - `#1078 <https://github.com/ansys/ansys-sphinx-theme/pull/1078>`_
+
+        * - Bump pypa/gh-action-pypi-publish from 1.14.1 to 1.14.2 in the actions group
+          - `#1080 <https://github.com/ansys/ansys-sphinx-theme/pull/1080>`_
+
+        * - Bump version 1.11.dev0
+          - `#1081 <https://github.com/ansys/ansys-sphinx-theme/pull/1081>`_
+
+        * - Update missing or outdated files
+          - `#1083 <https://github.com/ansys/ansys-sphinx-theme/pull/1083>`_
+
+        * - Pre-commit automatic update
+          - `#1085 <https://github.com/ansys/ansys-sphinx-theme/pull/1085>`_
+
+        * - Ci: bump the actions group across 1 directory with 14 updates
+          - `#1087 <https://github.com/ansys/ansys-sphinx-theme/pull/1087>`_
+
+        * - Chore: pre-commit automatic update
+          - `#1091 <https://github.com/ansys/ansys-sphinx-theme/pull/1091>`_, `#1099 <https://github.com/ansys/ansys-sphinx-theme/pull/1099>`_, `#1108 <https://github.com/ansys/ansys-sphinx-theme/pull/1108>`_
+
+        * - Ci: bump the actions group with 14 updates
+          - `#1093 <https://github.com/ansys/ansys-sphinx-theme/pull/1093>`_, `#1104 <https://github.com/ansys/ansys-sphinx-theme/pull/1104>`_, `#1110 <https://github.com/ansys/ansys-sphinx-theme/pull/1110>`_
+
+        * - Ci: bump the actions group with 15 updates
+          - `#1095 <https://github.com/ansys/ansys-sphinx-theme/pull/1095>`_
+
+        * - Ci: bump astral-sh/setup-uv from 10.0.0 to 10.0.1 in the actions group
+          - `#1098 <https://github.com/ansys/ansys-sphinx-theme/pull/1098>`_
+
+
+`1.10.0 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.10.0>`_ (August 04, 2026)
+==============================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Drop python \`3.10\` and \`3.11\`
+          - `#1021 <https://github.com/ansys/ansys-sphinx-theme/pull/1021>`_
+
+        * - Announcements with theme
+          - `#1023 <https://github.com/ansys/ansys-sphinx-theme/pull/1023>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Broken links
+          - `#1027 <https://github.com/ansys/ansys-sphinx-theme/pull/1027>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update pydata-sphinx-theme requirement from <0.19,>=0.15.4 to >=0.15.4,<0.20
+          - `#1024 <https://github.com/ansys/ansys-sphinx-theme/pull/1024>`_
+
+        * - Bump ty from 0.0.49 to 0.0.50
+          - `#1025 <https://github.com/ansys/ansys-sphinx-theme/pull/1025>`_
+
+        * - Bump pandas from 2.3.3 to 3.0.3
+          - `#1028 <https://github.com/ansys/ansys-sphinx-theme/pull/1028>`_
+
+        * - Bump ty from 0.0.50 to 0.0.51
+          - `#1030 <https://github.com/ansys/ansys-sphinx-theme/pull/1030>`_
+
+        * - Bump notebook from 7.5.7 to 7.6.0
+          - `#1031 <https://github.com/ansys/ansys-sphinx-theme/pull/1031>`_
+
+        * - Bump ty from 0.0.51 to 0.0.52
+          - `#1032 <https://github.com/ansys/ansys-sphinx-theme/pull/1032>`_
+
+        * - Bump jupytext from 1.19.3 to 1.19.4
+          - `#1033 <https://github.com/ansys/ansys-sphinx-theme/pull/1033>`_
+
+        * - Bump ty from 0.0.52 to 0.0.53
+          - `#1034 <https://github.com/ansys/ansys-sphinx-theme/pull/1034>`_
+
+        * - Bump tox from 4.55.1 to 4.56.0
+          - `#1036 <https://github.com/ansys/ansys-sphinx-theme/pull/1036>`_
+
+        * - Bump ty from 0.0.53 to 0.0.54
+          - `#1037 <https://github.com/ansys/ansys-sphinx-theme/pull/1037>`_
+
+        * - Bump tox from 4.56.0 to 4.56.1
+          - `#1039 <https://github.com/ansys/ansys-sphinx-theme/pull/1039>`_
+
+        * - Bump ty from 0.0.54 to 0.0.55
+          - `#1040 <https://github.com/ansys/ansys-sphinx-theme/pull/1040>`_
+
+        * - Bump ty from 0.0.55 to 0.0.56
+          - `#1042 <https://github.com/ansys/ansys-sphinx-theme/pull/1042>`_
+
+        * - Bump tox from 4.56.1 to 4.56.2
+          - `#1046 <https://github.com/ansys/ansys-sphinx-theme/pull/1046>`_
+
+        * - Bump ty from 0.0.56 to 0.0.57
+          - `#1048 <https://github.com/ansys/ansys-sphinx-theme/pull/1048>`_
+
+        * - Bump tox from 4.56.2 to 4.56.4
+          - `#1049 <https://github.com/ansys/ansys-sphinx-theme/pull/1049>`_
+
+        * - Bump ty from 0.0.57 to 0.0.58
+          - `#1052 <https://github.com/ansys/ansys-sphinx-theme/pull/1052>`_
+
+        * - Bump plotly from 6.8.0 to 6.9.0
+          - `#1053 <https://github.com/ansys/ansys-sphinx-theme/pull/1053>`_
+
+        * - Update pydata-sphinx-theme requirement from <0.20,>=0.15.4 to >=0.15.4,<0.21
+          - `#1054 <https://github.com/ansys/ansys-sphinx-theme/pull/1054>`_
+
+        * - Bump ty from 0.0.58 to 0.0.59
+          - `#1056 <https://github.com/ansys/ansys-sphinx-theme/pull/1056>`_
+
+        * - Bump ty from 0.0.59 to 0.0.60
+          - `#1058 <https://github.com/ansys/ansys-sphinx-theme/pull/1058>`_
+
+        * - Bump ty from 0.0.60 to 0.0.61
+          - `#1060 <https://github.com/ansys/ansys-sphinx-theme/pull/1060>`_
+
+        * - Bump tox from 4.56.4 to 4.57.0
+          - `#1064 <https://github.com/ansys/ansys-sphinx-theme/pull/1064>`_
+
+        * - Bump jupytext from 1.19.4 to 1.19.5
+          - `#1065 <https://github.com/ansys/ansys-sphinx-theme/pull/1065>`_
+
+        * - Bump notebook from 7.6.0 to 7.6.1
+          - `#1067 <https://github.com/ansys/ansys-sphinx-theme/pull/1067>`_
+
+        * - Bump pandas from 3.0.3 to 3.0.5
+          - `#1068 <https://github.com/ansys/ansys-sphinx-theme/pull/1068>`_
+
+        * - Bump tox from 4.57.0 to 4.57.2
+          - `#1070 <https://github.com/ansys/ansys-sphinx-theme/pull/1070>`_
+
+        * - Bump ty from 0.0.61 to 0.0.63
+          - `#1072 <https://github.com/ansys/ansys-sphinx-theme/pull/1072>`_
+
+        * - Bump tox from 4.57.2 to 4.58.0
+          - `#1073 <https://github.com/ansys/ansys-sphinx-theme/pull/1073>`_
+
+        * - Bump ty from 0.0.63 to 0.0.64
+          - `#1074 <https://github.com/ansys/ansys-sphinx-theme/pull/1074>`_
+
+        * - Bump ty from 0.0.64 to 0.0.65
+          - `#1076 <https://github.com/ansys/ansys-sphinx-theme/pull/1076>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v1.9.0
+          - `#1019 <https://github.com/ansys/ansys-sphinx-theme/pull/1019>`_
+
+        * - Bump version to 1.10.dev0
+          - `#1020 <https://github.com/ansys/ansys-sphinx-theme/pull/1020>`_
+
+        * - Update missing or outdated files
+          - `#1022 <https://github.com/ansys/ansys-sphinx-theme/pull/1022>`_
+
+        * - Bump actions/checkout from 6.0.3 to 7.0.0 in the actions group
+          - `#1029 <https://github.com/ansys/ansys-sphinx-theme/pull/1029>`_
+
+        * - Bump the actions group with 14 updates
+          - `#1035 <https://github.com/ansys/ansys-sphinx-theme/pull/1035>`_, `#1055 <https://github.com/ansys/ansys-sphinx-theme/pull/1055>`_
+
+        * - Bump the actions group with 16 updates
+          - `#1047 <https://github.com/ansys/ansys-sphinx-theme/pull/1047>`_
+
+        * - Bump astral-sh/setup-uv from 8.3.0 to 8.3.1 in the actions group
+          - `#1050 <https://github.com/ansys/ansys-sphinx-theme/pull/1050>`_
+
+        * - Bump astral-sh/setup-uv from 8.3.1 to 8.3.2 in the actions group
+          - `#1051 <https://github.com/ansys/ansys-sphinx-theme/pull/1051>`_
+
+        * - Bump actions/setup-node from 6.4.0 to 7.0.0 in the actions group
+          - `#1057 <https://github.com/ansys/ansys-sphinx-theme/pull/1057>`_
+
+        * - Bump actions/labeler from 6.2.0 to 7.0.0 in the actions group
+          - `#1059 <https://github.com/ansys/ansys-sphinx-theme/pull/1059>`_
+
+        * - Bump actions/checkout from 7.0.0 to 7.0.1 in the actions group
+          - `#1061 <https://github.com/ansys/ansys-sphinx-theme/pull/1061>`_
+
+        * - Bump pypa/gh-action-pypi-publish from 1.14.0 to 1.14.1 in the actions group
+          - `#1066 <https://github.com/ansys/ansys-sphinx-theme/pull/1066>`_
+
+        * - Bump astral-sh/setup-uv from 8.3.2 to 9.0.0 in the actions group
+          - `#1071 <https://github.com/ansys/ansys-sphinx-theme/pull/1071>`_
+
+        * - Bump the actions group with 13 updates
+          - `#1077 <https://github.com/ansys/ansys-sphinx-theme/pull/1077>`_
+
+
+`1.9.0 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.9.0>`_ (June 18, 2026)
+==========================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add default \`copyright\` options with theme
+          - `#1004 <https://github.com/ansys/ansys-sphinx-theme/pull/1004>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Copyright update in all files
+          - `#1016 <https://github.com/ansys/ansys-sphinx-theme/pull/1016>`_
+
+        * - Typo in copyright
+          - `#1018 <https://github.com/ansys/ansys-sphinx-theme/pull/1018>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump requests from 2.33.1 to 2.34.0
+          - `#978 <https://github.com/ansys/ansys-sphinx-theme/pull/978>`_
+
+        * - Bump requests from 2.34.0 to 2.34.2
+          - `#979 <https://github.com/ansys/ansys-sphinx-theme/pull/979>`_
+
+        * - Bump tox from 4.53.1 to 4.54.0
+          - `#980 <https://github.com/ansys/ansys-sphinx-theme/pull/980>`_
+
+        * - Bump ty from 0.0.35 to 0.0.36
+          - `#982 <https://github.com/ansys/ansys-sphinx-theme/pull/982>`_
+
+        * - Bump ty from 0.0.36 to 0.0.37
+          - `#988 <https://github.com/ansys/ansys-sphinx-theme/pull/988>`_
+
+        * - Bump jupytext from 1.19.2 to 1.19.3
+          - `#991 <https://github.com/ansys/ansys-sphinx-theme/pull/991>`_
+
+        * - Bump pyvista from 0.48.2 to 0.48.4
+          - `#992 <https://github.com/ansys/ansys-sphinx-theme/pull/992>`_
+
+        * - Bump ty from 0.0.37 to 0.0.38
+          - `#993 <https://github.com/ansys/ansys-sphinx-theme/pull/993>`_
+
+        * - Bump ty from 0.0.38 to 0.0.39
+          - `#996 <https://github.com/ansys/ansys-sphinx-theme/pull/996>`_
+
+        * - Update pydata-sphinx-theme requirement from <0.18,>=0.15.4 to >=0.15.4,<0.19
+          - `#997 <https://github.com/ansys/ansys-sphinx-theme/pull/997>`_
+
+        * - Bump ty from 0.0.39 to 0.0.40
+          - `#1000 <https://github.com/ansys/ansys-sphinx-theme/pull/1000>`_
+
+        * - Bump tox from 4.54.0 to 4.55.0
+          - `#1001 <https://github.com/ansys/ansys-sphinx-theme/pull/1001>`_
+
+        * - Bump ty from 0.0.40 to 0.0.42
+          - `#1002 <https://github.com/ansys/ansys-sphinx-theme/pull/1002>`_
+
+        * - Bump tox from 4.55.0 to 4.55.1
+          - `#1005 <https://github.com/ansys/ansys-sphinx-theme/pull/1005>`_
+
+        * - Bump ty from 0.0.42 to 0.0.43
+          - `#1007 <https://github.com/ansys/ansys-sphinx-theme/pull/1007>`_
+
+        * - Bump notebook from 7.5.6 to 7.5.7
+          - `#1008 <https://github.com/ansys/ansys-sphinx-theme/pull/1008>`_
+
+        * - Bump plotly from 6.7.0 to 6.8.0
+          - `#1010 <https://github.com/ansys/ansys-sphinx-theme/pull/1010>`_
+
+        * - Bump ty from 0.0.43 to 0.0.44
+          - `#1011 <https://github.com/ansys/ansys-sphinx-theme/pull/1011>`_
+
+        * - Bump ty from 0.0.44 to 0.0.46
+          - `#1013 <https://github.com/ansys/ansys-sphinx-theme/pull/1013>`_
+
+        * - Bump ty from 0.0.46 to 0.0.48
+          - `#1014 <https://github.com/ansys/ansys-sphinx-theme/pull/1014>`_
+
+        * - Bump ty from 0.0.48 to 0.0.49
+          - `#1015 <https://github.com/ansys/ansys-sphinx-theme/pull/1015>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v1.8.0
+          - `#976 <https://github.com/ansys/ansys-sphinx-theme/pull/976>`_
+
+        * - Bump version 1.9.dev0
+          - `#977 <https://github.com/ansys/ansys-sphinx-theme/pull/977>`_
+
+        * - Bump ansys/actions from 10.3.0 to 10.3.1 in the actions group
+          - `#981 <https://github.com/ansys/ansys-sphinx-theme/pull/981>`_
+
+        * - Update CHANGELOG for v1.8.1
+          - `#984 <https://github.com/ansys/ansys-sphinx-theme/pull/984>`_
+
+        * - Update CHANGELOG for v1.8.2
+          - `#994 <https://github.com/ansys/ansys-sphinx-theme/pull/994>`_
+
+        * - Update license to Apache-2.0
+          - `#995 <https://github.com/ansys/ansys-sphinx-theme/pull/995>`_
+
+        * - Bump ansys/actions from 10.3.1 to 10.3.2 in the actions group
+          - `#999 <https://github.com/ansys/ansys-sphinx-theme/pull/999>`_
+
+        * - Update license to \`Apache-2.0\` in \`pyproject\`
+          - `#1003 <https://github.com/ansys/ansys-sphinx-theme/pull/1003>`_
+
+        * - Bump actions/checkout from 6.0.2 to 6.0.3 in the actions group
+          - `#1006 <https://github.com/ansys/ansys-sphinx-theme/pull/1006>`_
+
+        * - Bump astral-sh/setup-uv from 8.1.0 to 8.2.0 in the actions group
+          - `#1009 <https://github.com/ansys/ansys-sphinx-theme/pull/1009>`_
+
+
+  .. tab-item:: Test
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Add theme dropdown test
+          - `#1012 <https://github.com/ansys/ansys-sphinx-theme/pull/1012>`_
+
+
 `1.8.2 <https://github.com/ansys/ansys-sphinx-theme/releases/tag/v1.8.2>`_ (May 26, 2026)
 =========================================================================================
 

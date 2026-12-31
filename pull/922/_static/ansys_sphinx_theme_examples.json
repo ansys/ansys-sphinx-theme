@@ -3,11 +3,20 @@
         "ansys_sphinx_theme.examples",
         "ansys_sphinx_theme.examples.sample_func",
         "ansys_sphinx_theme.examples.sample_func.func",
+        "ansys_sphinx_theme.examples.samples",
         "ansys_sphinx_theme.examples.samples.ExampleClass",
-        "ansys_sphinx_theme.examples.samples.ExampleDataClass"
+        "ansys_sphinx_theme.examples.samples.ExampleClass.readonly_property",
+        "ansys_sphinx_theme.examples.samples.ExampleClass.readwrite_property",
+        "ansys_sphinx_theme.examples.samples.ExampleDataClass",
+        "ansys_sphinx_theme.examples.samples.ExampleDataClass.value"
     ],
     "minigallery-demo.ipynb": [
+        "ansys_sphinx_theme.examples",
+        "ansys_sphinx_theme.examples.sample_func",
         "ansys_sphinx_theme.examples.sample_func.func",
-        "ansys_sphinx_theme.examples.samples.ExampleClass"
+        "ansys_sphinx_theme.examples.samples",
+        "ansys_sphinx_theme.examples.samples.ExampleClass",
+        "ansys_sphinx_theme.examples.samples.ExampleClass.readonly_property",
+        "ansys_sphinx_theme.examples.samples.ExampleClass.readwrite_property"
     ]
 }
