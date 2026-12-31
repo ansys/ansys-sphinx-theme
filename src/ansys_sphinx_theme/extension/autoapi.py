@@ -112,6 +112,9 @@ def add_autoapi_theme_option(app: Sphinx, config: Dict[str, Any]) -> None:
     if library_json:
         config["ansys_gallery_library_json"] = str(library_json)
 
+    if "generate_gallery_json" in autoapi:
+        config["ansys_gallery_generate_json"] = autoapi["generate_gallery_json"]
+
 
 def setup(app: Sphinx) -> Dict[str, Any]:
     """Add the autoapi extension to the Sphinx application.
@@ -137,7 +140,7 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     autoapi = app.config.html_theme_options.get("ansys_sphinx_theme_autoapi", {})
     examples_dirs = autoapi.get("examples_dirs", [])
     examples_json = autoapi.get("examples_json", [])
-    if examples_dirs or examples_json:
+    if examples_dirs or examples_json or "generate_gallery_json" in autoapi:
         # need minigallery for rendering the example cards
         required_extensions.append("ansys_sphinx_theme.extension.minigallery")
     for extension in required_extensions:

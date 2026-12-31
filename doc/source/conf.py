@@ -309,6 +309,9 @@ else:
         ],
         "gallery_default_thumbnail": "_static/pyansys_light_square.png",
         "fqn_prefixes": ["ansys_sphinx_theme"],
+        "generate_gallery_json": {
+            "package": "ansys_sphinx_theme.examples",
+        },
         # Demo: consume a pre-built JSON from the published stable docs.
         # In a real project this JSON would come from another library's CI build.
         # Each entry maps bare filenames in the JSON to a base URL or docdir.

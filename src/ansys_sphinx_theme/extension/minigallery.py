@@ -47,6 +47,8 @@ option dict inside ``html_theme_options``:
             "fqn_prefixes": ["ansys.my_project"],
             # Optional: fallback thumbnail (relative to srcdir or absolute).
             "gallery_default_thumbnail": "_static/pyansys_light_square.png",
+            # Optional: prebuilt API inventory.
+            "library_json": "_static/my_project_library.json",
         }
     }
 
@@ -66,6 +68,16 @@ filename is derived from the Sphinx ``project`` config value::
 
 It is written to ``<outdir>/_static/`` and served as a downloadable static
 asset.  Other projects can then consume this file via ``examples_json``.
+
+Precomputed API and example indexes
+-----------------------------------
+Generate both JSON files from local sources with
+the ``generate_gallery_json`` AutoAPI theme option, or independently with
+``python -m ansys_sphinx_theme.extension.minigallery_extract``. Set
+``library_json`` to the API inventory (relative to ``conf.py``) to supplement
+local Python and notebook scanning. Load the example index via
+``examples_json``. An example index with bare filenames needs a ``base_url``
+that directly contains those pages.
 
 Consuming external examples
 ---------------------------
@@ -153,6 +165,7 @@ from docutils import nodes
 from docutils.parsers.rst import Directive, directives
 from docutils.statemachine import ViewList
 from sphinx.application import Sphinx
+from sphinx.errors import ExtensionError
 from sphinx.util import logging as sphinx_logging
 
 from ansys_sphinx_theme import __version__, pyansys_light_square_logo
@@ -204,8 +217,17 @@ class ExampleInfo:
 # ---------------------------------------------------------------------------
 
 
-def _fqn_set_from_source(source_code: str) -> set:
-    """Return the set of fully-qualified names referenced in *source_code*.
+def _fqn_set_from_source(source_code: str, *, resolve_imports: bool = True) -> set[str]:
+    try:
+        tree = ast.parse(source_code)
+    except SyntaxError as exc:
+        logger.debug(f"ansys-minigallery: cannot parse notebook cell: {exc.msg}")
+        return set()
+    return _fqn_set_from_tree(tree, resolve_imports=resolve_imports)
+
+
+def _fqn_set_from_tree(tree: ast.Module, *, resolve_imports: bool = True) -> set[str]:
+    """Return the set of fully-qualified names referenced in a Python AST.
 
     The function performs a two-pass analysis:
 
@@ -222,8 +244,10 @@ def _fqn_set_from_source(source_code: str) -> set:
 
     Parameters
     ----------
-    source_code : str
-        Python source code to analyse.
+    tree : ast.Module
+        Parsed Python source to analyse.
+    resolve_imports : bool, optional
+        Import modules at runtime to resolve re-exports.
 
     Returns
     -------
@@ -231,22 +255,19 @@ def _fqn_set_from_source(source_code: str) -> set:
         Every fully-qualified name encountered (imports + usages), including
         canonical definition locations resolved via the live Python runtime.
     """
-    try:
-        tree = ast.parse(source_code)
-    except SyntaxError:
-        return set()
-
     # Pass 1 — build alias map: local_name → fqn
     # Also keep track of which aliases came from "from X import Y" so we can
     # attempt runtime resolution.
     alias_map: Dict[str, str] = {}
+    refs: set[str] = set()
     # Maps import-path FQN → (module_str, attr_name) for runtime resolution
     from_import_map: Dict[str, tuple] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                local = alias.asname if alias.asname else alias.name
-                alias_map[local] = alias.name
+                root = alias.name.split(".", 1)[0]
+                alias_map[alias.asname or root] = alias.name if alias.asname else root
+                refs.add(alias.name)
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
             for alias in node.names:
@@ -258,7 +279,7 @@ def _fqn_set_from_source(source_code: str) -> set:
                 from_import_map[fqn] = (module, alias.name)
 
     # Pass 2 — collect referenced names
-    refs: set = set(alias_map.values())  # every import is already a reference
+    refs.update(from_import_map)
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
             resolved = alias_map.get(node.id)
@@ -284,7 +305,8 @@ def _fqn_set_from_source(source_code: str) -> set:
                     refs.add(".".join(segs[:i]))
 
     # Pass 3 — resolve canonical FQNs via the live runtime
-    refs.update(_canonical_fqns_from_alias_map(from_import_map))
+    if resolve_imports:
+        refs.update(_canonical_fqns_from_alias_map(from_import_map))
 
     return refs
 
@@ -349,13 +371,19 @@ def _canonical_fqns_from_alias_map(from_import_map: Dict[str, tuple]) -> set:
 # ---------------------------------------------------------------------------
 
 
-def _parse_gallery_py(path: Path) -> tuple:
+def _parse_gallery_py(
+    path: Path, library_index: dict[str, set[str]] | None = None, *, resolve_imports: bool = True
+) -> tuple[str, set[str]]:
     """Parse a sphinx-gallery ``.py`` example file.
 
     Parameters
     ----------
     path : ~pathlib.Path
         Absolute path to the ``.py`` file.
+    library_index : dict, optional
+        Lookup from library names to FQNs.
+    resolve_imports : bool, optional
+        Import modules at runtime to resolve re-exports.
 
     Returns
     -------
@@ -370,25 +398,23 @@ def _parse_gallery_py(path: Path) -> tuple:
 
     # Try to extract the title from the module-level docstring.
     # sphinx-gallery convention: first non-empty, non-underline line.
+    fqns: set[str] = set()
     try:
         tree = ast.parse(source)
+    except SyntaxError:
+        logger.info(
+            f"ansys-minigallery: failed to parse {path} for title extraction; using filename."
+        )
+    else:
         docstring = ast.get_docstring(tree) or ""
         for line in docstring.splitlines():
             stripped = line.strip()
             if stripped and not set(stripped).issubset(set("=-~^")):
                 title = stripped
                 break
-    except SyntaxError:
-        logger.info(
-            f"ansys-minigallery: failed to parse {path} for title extraction; using filename."
-        )
+        fqns = _fqn_set_from_tree(tree, resolve_imports=resolve_imports)
 
-    fqns = _fqn_set_from_source(source)
-    # Text-match pass: union AST results with library-JSON-guided text matching.
-    _lib = getattr(_parse_gallery_py, "_lib_index", None)
-    if _lib is not None:
-        _, short_idx, qual_idx = _lib
-        fqns = fqns | _text_match_fqns(source, short_idx, qual_idx)
+    fqns.update(_text_match_fqns(source, library_index))
     return title, fqns
 
 
@@ -430,13 +456,19 @@ def _strip_ipython_magics(source: str) -> str:
     return "\n".join(cleaned)
 
 
-def _parse_notebook(path: Path) -> tuple:
+def _parse_notebook(
+    path: Path, library_index: dict[str, set[str]] | None = None, *, resolve_imports: bool = True
+) -> tuple[str, set[str], bytes | None]:
     """Parse a Jupyter notebook (``.ipynb``) file.
 
     Parameters
     ----------
     path : ~pathlib.Path
         Absolute path to the ``.ipynb`` file.
+    library_index : dict, optional
+        Lookup from library names to FQNs.
+    resolve_imports : bool, optional
+        Import modules at runtime to resolve re-exports.
 
     Returns
     -------
@@ -446,7 +478,8 @@ def _parse_notebook(path: Path) -> tuple:
     """
     try:
         nb = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    except (json.JSONDecodeError, OSError) as exc:
+        logger.warning(f"ansys-minigallery: cannot read notebook {path}: {exc}")
         return path.stem, set(), None
 
     cells = nb.get("cells", [])
@@ -470,13 +503,10 @@ def _parse_notebook(path: Path) -> tuple:
 
         elif cell_type == "code":
             cleaned = _strip_ipython_magics(source)
-            fqns.update(_fqn_set_from_source(cleaned))
+            fqns.update(_fqn_set_from_source(cleaned, resolve_imports=resolve_imports))
             # Text-match on the RAW source (before magic stripping) so that
             # imports inside %%capture and other magic bodies are not lost.
-            _lib = getattr(_parse_notebook, "_lib_index", None)
-            if _lib is not None:
-                _, short_idx, qual_idx = _lib
-                fqns.update(_text_match_fqns(source, short_idx, qual_idx))
+            fqns.update(_text_match_fqns(source, library_index))
 
             # Extract the first image output as the thumbnail
             if thumbnail_data is None:
@@ -500,7 +530,9 @@ def _parse_notebook(path: Path) -> tuple:
     return title, fqns, thumbnail_data
 
 
-def _parse_mystnb(path: Path) -> tuple:
+def _parse_mystnb(
+    path: Path, library_index: dict[str, set[str]] | None = None, *, resolve_imports: bool = True
+) -> tuple[str, set[str]]:
     """Parse a MyST-NB (``.mystnb`` or text-based notebook) file.
 
     MyST-NB / Jupytext files are plain MyST Markdown documents with the
@@ -523,6 +555,10 @@ def _parse_mystnb(path: Path) -> tuple:
     ----------
     path : ~pathlib.Path
         Absolute path to the MyST-NB file.
+    library_index : dict, optional
+        Lookup from library names to FQNs.
+    resolve_imports : bool, optional
+        Import modules at runtime to resolve re-exports.
 
     Returns
     -------
@@ -533,7 +569,8 @@ def _parse_mystnb(path: Path) -> tuple:
     """
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError:
+    except OSError as exc:
+        logger.warning(f"ansys-minigallery: cannot read MyST notebook {path}: {exc}")
         return path.stem.replace("_", " ").replace("-", " ").title(), set()
 
     title = path.stem.replace("_", " ").replace("-", " ").title()
@@ -597,11 +634,12 @@ def _parse_mystnb(path: Path) -> tuple:
             if stripped == fence_marker:
                 state = "body"
                 cell_source = "\n".join(code_lines)
-                fqns.update(_fqn_set_from_source(_strip_ipython_magics(cell_source)))
-                _lib = getattr(_parse_mystnb, "_lib_index", None)
-                if _lib is not None:
-                    _, short_idx, qual_idx = _lib
-                    fqns.update(_text_match_fqns(cell_source, short_idx, qual_idx))
+                fqns.update(
+                    _fqn_set_from_source(
+                        _strip_ipython_magics(cell_source), resolve_imports=resolve_imports
+                    )
+                )
+                fqns.update(_text_match_fqns(cell_source, library_index))
                 code_lines = []
                 fence_marker = ""
             else:
@@ -610,11 +648,12 @@ def _parse_mystnb(path: Path) -> tuple:
     # Handle an unclosed fence at EOF (shouldn't happen in valid files).
     if state == "code_cell" and code_lines:
         cell_source = "\n".join(code_lines)
-        fqns.update(_fqn_set_from_source(_strip_ipython_magics(cell_source)))
-        _lib = getattr(_parse_mystnb, "_lib_index", None)
-        if _lib is not None:
-            _, short_idx, qual_idx = _lib
-            fqns.update(_text_match_fqns(cell_source, short_idx, qual_idx))
+        fqns.update(
+            _fqn_set_from_source(
+                _strip_ipython_magics(cell_source), resolve_imports=resolve_imports
+            )
+        )
+        fqns.update(_text_match_fqns(cell_source, library_index))
 
     return title, fqns
 
@@ -834,6 +873,31 @@ def _gallery_output_docname(
     return None
 
 
+def _generate_library_json(app: Sphinx, options: object, path: Path) -> set[str]:
+    from ansys_sphinx_theme.extension.minigallery_extract import _extract_library
+
+    if not isinstance(options, dict):
+        raise ExtensionError("generate_gallery_json must be a dictionary with a 'package' key.")
+    package = options.get("package")
+    if not isinstance(package, str) or not package:
+        raise ExtensionError("generate_gallery_json requires a dotted 'package' name.")
+    exclude_folders = options.get("exclude_folders", [])
+    if not isinstance(exclude_folders, (list, tuple)) or not all(
+        isinstance(folder, str) for folder in exclude_folders
+    ):
+        raise ExtensionError("generate_gallery_json 'exclude_folders' must be a list of names.")
+    api_dirs = app.config.autoapi_dirs
+    source = Path(app.srcdir) / api_dirs[0]
+    try:
+        entries = _extract_library(source, package, set(exclude_folders))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(entries, indent=4), encoding="utf-8")
+        logger.info(f"ansys-minigallery: wrote {len(entries)} API names to {path}")
+        return _read_library_fqns(path)
+    except (OSError, ValueError, SyntaxError) as exc:
+        raise ExtensionError(f"ansys-minigallery: cannot generate API inventory: {exc}") from exc
+
+
 def scan_examples(app: Sphinx) -> None:
     """Scan all configured example directories and build the backrefs map.
 
@@ -852,40 +916,42 @@ def scan_examples(app: Sphinx) -> None:
     json_sources: List[dict] = list(getattr(app.config, "ansys_gallery_example_json", []) or [])
     fqn_prefixes: List[str] = list(getattr(app.config, "ansys_gallery_fqn_prefixes", []) or [])
     library_json_str: str = str(getattr(app.config, "ansys_gallery_library_json", "") or "")
+    generate_options = app.config.ansys_gallery_generate_json
+    generate_json = generate_options is not None and generate_options is not False
+    static_out_dir = Path(app.outdir) / "_static"
+    raw_project = str(getattr(app.config, "project", "") or "project")
+    safe_name = re.sub(r"[\s/\\-]+", "_", raw_project).lower()
 
-    # ---- Load library JSON for text-match scanning --------------------------
-    # When a library JSON is configured, attach the lookup indexes to the
-    # parser functions so they can union text-match results with AST results
-    # without needing extra arguments propagated everywhere.
-    lib_index = None
+    library_fqns: set[str] = set()
+    if generate_json:
+        if not config_dirs:
+            raise ExtensionError("generate_gallery_json requires local 'examples_dirs'.")
+        library_fqns = _generate_library_json(
+            app, generate_options, static_out_dir / f"{safe_name}_library.json"
+        )
+
     if library_json_str:
         lib_json_path = (Path(app.srcdir) / library_json_str).resolve()
         if not lib_json_path.is_file():
             # Also try repo root
             lib_json_path = (Path(app.srcdir).resolve().parent.parent / library_json_str).resolve()
-        if lib_json_path.is_file():
-            lib_index = _fqns_from_library_json(lib_json_path)
-        else:
+        try:
+            library_fqns.update(_read_library_fqns(lib_json_path))
+        except (OSError, ValueError) as exc:
             logger.warning(
-                f"ansys-minigallery: library_json file not found: {library_json_str!r}; "
-                "text-match scanning disabled."
+                f"ansys-minigallery: cannot read library JSON {library_json_str!r}: {exc}."
             )
-    # Attach to parser functions (thread-local-safe for sequential builds;
-    # parallel builds each get their own process so this is also safe there).
-    _parse_gallery_py._lib_index = lib_index  # type: ignore[attr-defined]
-    _parse_notebook._lib_index = lib_index  # type: ignore[attr-defined]
-    _parse_mystnb._lib_index = lib_index  # type: ignore[attr-defined]
-
+    library_index = _build_library_index(library_fqns) if library_fqns else None
     if not config_dirs and not json_sources:
         logger.debug(
             "ansys-minigallery: no example directories or JSON sources configured; skipping scan."
         )
         return
 
-    if not hasattr(app.env, "ansys_gallery_backrefs"):
-        app.env.ansys_gallery_backrefs = {}  # type: ignore[attr-defined]
-
-    backrefs = app.env.ansys_gallery_backrefs
+    backrefs: dict[str, list[ExampleInfo]] | None = getattr(app.env, "ansys_gallery_backrefs", None)
+    if backrefs is None:
+        backrefs = {}
+        setattr(app.env, "ansys_gallery_backrefs", backrefs)
     thumb_dir = Path(app.outdir) / "_static" / "ansys-gallery" / "thumbs"
     thumb_dir.mkdir(parents=True, exist_ok=True)
 
@@ -916,6 +982,10 @@ def scan_examples(app: Sphinx) -> None:
         if not dir_path.is_dir():
             dir_path = (Path(app.srcdir) / dir_str).resolve()
         if not dir_path.is_dir():
+            if generate_json:
+                raise ExtensionError(
+                    f"ansys-minigallery: examples directory not found: {dir_str!r}."
+                )
             logger.warning(
                 f"ansys-minigallery: examples directory not found: {dir_str!r}. Skipping."
             )
@@ -926,7 +996,7 @@ def scan_examples(app: Sphinx) -> None:
             if py_file.name.startswith("_") or py_file.name == "conf.py":
                 continue
 
-            title, fqns = _parse_gallery_py(py_file)
+            title, fqns = _parse_gallery_py(py_file, library_index)
             filtered_fqns = sorted(_filter_fqns(fqns, fqn_prefixes))
             if filtered_fqns:
                 # Use path relative to examples dir to preserve subdirectories
@@ -980,9 +1050,9 @@ def scan_examples(app: Sphinx) -> None:
                 # Parse according to file type.
                 thumb_data: Optional[bytes] = None
                 if parser_type == "ipynb":
-                    title, fqns, thumb_data = _parse_notebook(nb_file)
+                    title, fqns, thumb_data = _parse_notebook(nb_file, library_index)
                 else:
-                    title, fqns = _parse_mystnb(nb_file)
+                    title, fqns = _parse_mystnb(nb_file, library_index)
                     # MyST-NB files have no embedded image output.
                 filtered_fqns = sorted(_filter_fqns(fqns, fqn_prefixes))
                 if filtered_fqns:
@@ -1029,23 +1099,18 @@ def scan_examples(app: Sphinx) -> None:
                 total_files += 1
 
     # ---- Always write examples JSON into _static/, named from project name --
-    if json_output:
-        # Sanitise: lowercase, replace spaces and hyphens with underscores.
-        raw_project = str(getattr(app.config, "project", "") or "project")
-        safe_name = re.sub(r"[\s\-]+", "_", raw_project).lower()
-        output_filename = f"{safe_name}_examples.json"
-        json_content = json.dumps(json_output, indent=4)
-
-        static_out_dir = Path(app.outdir) / "_static"
-        static_out_dir.mkdir(parents=True, exist_ok=True)
-        static_out_path = static_out_dir / output_filename
+    if json_output or generate_json:
+        static_out_path = static_out_dir / f"{safe_name}_examples.json"
         try:
-            static_out_path.write_text(json_content, encoding="utf-8")
+            static_out_path.write_text(json.dumps(json_output, indent=4), encoding="utf-8")
             logger.info(
                 f"ansys-minigallery: wrote {len(json_output)} example(s) to {static_out_path}"
             )
         except OSError as exc:
-            logger.warning(f"ansys-minigallery: failed to write examples JSON to _static: {exc}")
+            message = f"ansys-minigallery: failed to write examples JSON to _static: {exc}"
+            if generate_json:
+                raise ExtensionError(message) from exc
+            logger.warning(message)
 
     # ---- Load pre-computed JSON sources -------------------------------------
     total_files += _load_json_sources(app, backrefs, default_path, root_dir, fqn_prefixes)
@@ -1082,8 +1147,8 @@ def _filter_fqns(fqns: set, prefixes: List[str]) -> set:
     return {fqn for fqn in fqns if any(fqn == p or fqn.startswith(p + ".") for p in prefixes)}
 
 
-def _fqns_from_library_json(path: Path) -> Optional[frozenset]:
-    """Load the set of known FQNs from a library JSON file.
+def _read_library_fqns(path: Path) -> set[str]:
+    """Read fully qualified names from a library JSON file.
 
     The expected format is a JSON list where each entry has a ``"name"`` field
     containing the fully-qualified name of a class, method, function, or
@@ -1095,11 +1160,7 @@ def _fqns_from_library_json(path: Path) -> Optional[frozenset]:
          {"name": "MOD:pkg.mod"}]
 
     This function strips the ``X:`` prefix and the ``(...)`` signature to
-    produce clean FQNs, then builds two lookup dicts used by
-    :func:`_text_match_fqns`:
-
-    * ``short_index`` — last name segment → list of full FQNs
-    * ``qualified_index`` — last two segments → list of full FQNs
+    produce clean FQNs.
 
     Parameters
     ----------
@@ -1108,64 +1169,56 @@ def _fqns_from_library_json(path: Path) -> Optional[frozenset]:
 
     Returns
     -------
-    tuple[frozenset, dict, dict] | None
-        ``(all_fqns, short_index, qualified_index)`` or ``None`` on error.
+    set[str]
+        API names without formatter prefixes or signatures.
     """
-    try:
-        entries = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as exc:
-        logger.warning(f"ansys-minigallery: failed to read library JSON {path}: {exc}")
-        return None
-
+    entries = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(entries, list):
-        logger.warning(f"ansys-minigallery: library JSON {path} is not a list; skipping.")
-        return None
+        raise ValueError(f"library JSON {path} must contain a list")
 
-    all_fqns: set = set()
-    short_index: Dict[str, List[str]] = {}
-    qualified_index: Dict[str, List[str]] = {}
-
+    fqns: set[str] = set()
     for entry in entries:
         # Accept three formats:
         #   1. Plain FQN string:           "ansys.geometry.core.modeler.Modeler"
         #   2. Dict with plain "name":     {"name": "ansys.geometry.core.modeler.Modeler"}
         #   3. Dict with prefixed "name":  {"name": "T:ansys.geometry.core.modeler.Modeler(args)"}
         if isinstance(entry, str):
-            raw = entry.strip()
+            raw = entry
         elif isinstance(entry, dict):
-            raw = entry.get("name", "").strip()
+            raw = entry.get("name")
         else:
-            continue
-        if not raw:
+            raw = None
+        if not isinstance(raw, str) or not raw.strip():
+            logger.debug(f"ansys-minigallery: skipping entry without a name in {path.name}")
             continue
         # Strip optional type prefix ("F:", "T:", "P:", "MOD:", etc.)
         if ":" in raw:
             raw = raw.split(":", 1)[1]
         # Strip optional signature "(args)"
         fqn = raw.split("(")[0].strip()
-        if not fqn:
-            continue
-        all_fqns.add(fqn)
+        if fqn:
+            fqns.add(fqn)
+
+    logger.info(f"ansys-minigallery: loaded {len(fqns)} known FQNs from library JSON {path.name}")
+    return fqns
+
+
+def _build_library_index(fqns: set[str]) -> dict[str, set[str]]:
+    """Index qualified names and unambiguous short names."""
+    short_index: dict[str, set[str]] = {}
+    qualified_index: dict[str, set[str]] = {}
+    for fqn in fqns:
         parts = fqn.split(".")
-        # short index: last segment, e.g. "repair_tools"
-        short = parts[-1]
-        short_index.setdefault(short, []).append(fqn)
-        # qualified index: last two segments, e.g. "Modeler.repair_tools"
+        short_index.setdefault(parts[-1], set()).add(fqn)
         if len(parts) >= 2:
             qual = ".".join(parts[-2:])
-            qualified_index.setdefault(qual, []).append(fqn)
+            qualified_index.setdefault(qual, set()).add(fqn)
 
-    logger.info(
-        f"ansys-minigallery: loaded {len(all_fqns)} known FQNs from library JSON {path.name}"
-    )
-    return frozenset(all_fqns), short_index, qualified_index
+    qualified_index.update((name, fqns) for name, fqns in short_index.items() if len(fqns) == 1)
+    return qualified_index
 
 
-def _text_match_fqns(
-    source: str,
-    short_index: Dict[str, List[str]],
-    qualified_index: Dict[str, List[str]],
-) -> set:
+def _text_match_fqns(source: str, library_index: dict[str, set[str]] | None) -> set[str]:
     """Return all library FQNs whose name segments appear in *source*.
 
     This is a text-match pass that catches API objects that are **never
@@ -1173,41 +1226,34 @@ def _text_match_fqns(
     accessed via chained attribute lookups, or objects in cells that were
     skipped by magic stripping.
 
-    The matching is done in two rounds to balance recall vs. noise:
-
-    1. **Qualified match** (``Modeler.repair_tools``) — two-segment name must
-       appear as a word boundary.  Highly precise: very unlikely to appear
-       accidentally in non-library code.
-    2. **Short match** (``repair_tools``) — single segment, used only when the
-       short name maps to exactly one FQN (unambiguous).  Multi-FQN short
-       names are skipped to avoid false positives (e.g. ``get``, ``show``).
+    Scan source once for whole words, looking up short names and adjacent
+    dotted pairs (e.g. ``Modeler.repair_tools``) as they occur.
 
     Parameters
     ----------
     source : str
         Raw source text of an example file or notebook cell.
-    short_index : dict
-        Mapping of short name → list of full FQNs.
-    qualified_index : dict
-        Mapping of two-segment qualified name → list of full FQNs.
+    library_index : dict or None
+        Mapping of short and qualified names to full FQNs.
 
     Returns
     -------
     set[str]
         Full FQNs that were matched.
     """
-    matched: set = set()
+    matched: set[str] = set()
+    if not library_index:
+        return matched
 
-    # Round 1: qualified two-segment names (high precision)
-    for qual_name, fqns in qualified_index.items():
-        if re.search(r"\b" + re.escape(qual_name) + r"\b", source):
-            matched.update(fqns)
-
-    # Round 2: unambiguous short names only
-    for short_name, fqns in short_index.items():
-        if len(fqns) == 1 and re.search(r"\b" + re.escape(short_name) + r"\b", source):
-            matched.update(fqns)
-
+    previous_word = ""
+    previous_end = -1
+    for word in re.finditer(r"\w+", source):
+        name = word.group()
+        matched.update(library_index.get(name, ()))
+        if previous_end >= 0 and word.start() == previous_end + 1 and source[previous_end] == ".":
+            matched.update(library_index.get(f"{previous_word}.{name}", ()))
+        previous_word = name
+        previous_end = word.end()
     return matched
 
 
@@ -1813,6 +1859,7 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_config_value("ansys_gallery_example_json", [], "env")
     app.add_config_value("ansys_gallery_fqn_prefixes", [], "env")
     app.add_config_value("ansys_gallery_library_json", "", "env")
+    app.add_config_value("ansys_gallery_generate_json", None, "env")
 
     app.add_directive("ansys-minigallery", AnsysMinigalleryDirective)
     app.connect("builder-inited", scan_examples)

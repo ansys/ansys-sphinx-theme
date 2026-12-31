@@ -98,4 +98,31 @@ The complete configuration for ``sphinx-autoapi`` in your ``conf.py`` file shoul
         "ansys_sphinx_theme.extension.autoapi",
     ]
 
+Generate mini-gallery JSON during the build
+-------------------------------------------
+
+Set ``generate_gallery_json`` in your AutoAPI theme options to generate the
+JSON from local sources automatically. For example:
+
+.. code-block:: python
+
+    html_theme_options = {
+        "ansys_sphinx_theme_autoapi": {
+            "directory": "src/ansys/geometry/core",
+            "examples_dirs": ["doc/source/examples"],
+            "fqn_prefixes": ["ansys.geometry.core"],
+            "generate_gallery_json": {
+                "package": "ansys.geometry.core",
+                "exclude_folders": ["_grpc"],
+            },
+        }
+    }
+
+Set ``package`` to the dotted import name of the AutoAPI ``directory``.
+The ``exclude_folders`` list is optional. Sphinx writes the API inventory to
+``_static/<project>_library.json`` in the build output before scanning
+``examples_dirs``. The scan uses that inventory and writes
+``_static/<project>_examples.json`` before the gallery cards are rendered.
+You do not need to configure either generated file as an input.
+
 
