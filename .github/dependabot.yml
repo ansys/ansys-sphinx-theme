@@ -8,7 +8,7 @@ updates:
       default-days: 7 # Fallback cooldown if no specific rule applies
       semver-major-days: 30
       semver-minor-days: 7
-      semver-patch-days: 5
+      semver-patch-days: 7
     labels:
       - "maintenance"
       - "dependencies"
@@ -35,3 +35,24 @@ updates:
        actions:
           patterns:
             - "*"
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "ansys/pre-commit-hooks/*"
+    ignore:
+      - dependency-name: "astral-sh/ty-pre-commit"
+    labels:
+      - "maintenance"
+    commit-message:
+      prefix: "chore"
+    groups:
+      pre-commit-hooks:
+        patterns:
+          - "*"
+    assignees:
+      - "Revathyvenugopal162"

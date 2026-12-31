@@ -21,21 +21,21 @@ env:
 
 jobs:
   backstop-tests:
-    name: Visual regression tests
+    name: Visual regression and browser tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e #v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce #v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -44,7 +44,20 @@ jobs:
           npm install
 
       - name: Install xvfb
-        run: sudo apt-get install -y xvfb pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            xvfb \
+            pandoc \
+            poppler-utils \
+            texlive-xetex \
+            texlive-fonts-extra \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-luatex \
+            texlive-science \
+            latexmk \
+            fonts-lmodern
 
       - name: Create virtual environment
         run: uv venv
@@ -52,24 +65,40 @@ jobs:
       - name: Build documentation
         run: |
           source .venv/bin/activate
-          uv pip install --group doc .
+          uv pip install --group doc --group browser-test .
+          python -m playwright install --with-deps chromium
           xvfb-run make -C doc html
 
-      - name: Serve documentation
-        run: npx http-server -u -p 8000 ./doc/_build/html &
+      - name: Serve documentation for BackstopJS
+        run: |
+          PORT=$(python3 -c "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])")
+          echo "BACKSTOP_BASE_URL=http://localhost:${PORT}" >> "$GITHUB_ENV"
+          npx http-server -u -p "${PORT}" ./doc/_build/html &
 
       - name: Check if server is up
-        run: curl -I http://localhost:8000
+        run: curl -fsSI --retry 10 --retry-connrefused --retry-delay 1 "$BACKSTOP_BASE_URL"
 
       - name: Run BackstopJS tests
+        run: npm run reference-tests
+
+      - name: Run browser tests
+        if: ${{ !cancelled() }}
         run: |
-          npm run test
+          source .venv/bin/activate
+          npm run browser-test
 
       - name: Upload Backstop report (if failed)
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backstop-report
-          path: backstop_data/html_report
+          path: tests/backstop_data/html_report
 
+      - name: Upload Playwright traces (if failed)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results
+          if-no-files-found: ignore
 

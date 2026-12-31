@@ -36,7 +36,7 @@ jobs:
       pull-requests: write # To add labels to PRs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -46,7 +46,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Label pull-request"
-        uses: actions/labeler@f27b608878404679385c85cfa523b85ccb86e213 # v6.1.0
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -60,17 +60,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "Create fragment"
-        uses: ansys/actions/doc-changelog@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-changelog@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         if: github.event_name == 'pull_request'
         with:
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
-          use-conventional-commits: true
           use-default-towncrier-config: true
           bot-user: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
           bot-email: ${{ secrets.PYANSYS_CI_BOT_EMAIL }}
 
       - name: "Update changelog"
-        uses: ansys/actions/doc-deploy-changelog@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-deploy-changelog@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         if: github.event_name == 'push' && contains(github.ref, 'refs/tags')
         with:
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -81,41 +80,20 @@ jobs:
     name: Code style
     runs-on: ubuntu-latest
     needs: changelog
+    permissions:
+      contents: write # Required to push the fixes applied by the hooks
+      pull-requests: write # Required to comment on issues that cannot be fixed automatically
+    env:
+      GH_ACTOR_EMAIL: ${{ github.actor }}@users.noreply.github.com
     steps:
       - name: "Run Ansys code style checks"
-        uses: ansys/actions/code-style@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/code-style@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
-
-  type-check:
-    name: Type check
-    runs-on: ubuntu-latest
-    needs: changelog
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: "Set up uv"
-        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
-        with:
-          prune-cache: true
-          enable-cache: false
-
-      - name: Create virtual environment
-        run: uv venv .venv
-
-      # TODO: Once dependency update logic has been defined, the handling of ty should align
-      - name: Install dependencies
-        run: |
-          source .venv/bin/activate
-          uv pip install --group type-check
-
-      - name: Run ty
-        run: |
-          source .venv/bin/activate
-          ty check --ignore unresolved-import
+          commit-changes: true
+          bot-user: ${{ secrets.PYANSYS_CI_BOT_USERNAME || github.actor }}
+          bot-email: ${{ secrets.PYANSYS_CI_BOT_EMAIL || env.GH_ACTOR_EMAIL }}
+          token: ${{ secrets.PYANSYS_CI_BOT_TOKEN || github.token }}
 
 
   doc-style:
@@ -124,7 +102,7 @@ jobs:
     needs: changelog
     steps:
       - name: "Run Ansys documentation style checks"
-        uses: ansys/actions/doc-style@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-style@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -133,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: changelog
     steps:
-      - uses: ansys/actions/check-vulnerabilities@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+      - uses: ansys/actions/check-vulnerabilities@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           python-package-name: ${{ env.PACKAGE_NAME }}
@@ -145,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: changelog
     steps:
-      - uses: ansys/actions/check-actions-security@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+      - uses: ansys/actions/check-actions-security@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           generate-summary: true
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -157,14 +135,14 @@ jobs:
     needs: doc-style
     steps:
       - name: "Run Ansys documentation building action"
-        uses: ansys/actions/doc-build@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-build@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           group-dependencies-name: 'doc'
           optional-dependencies-name: ''
           add-pdf-html-docs-as-assets: true
           requires-xvfb: true
-          dependencies: 'pandoc texlive-xetex texlive-fonts-extra texlive-latex-extra latexmk'
+          dependencies: 'pandoc texlive-xetex texlive-fonts-extra texlive-fonts-recommended texlive-latex-extra texlive-luatex texlive-science latexmk fonts-lmodern'
 
   wheelhouse:
     name: "Wheelhouse ${{ matrix.os }} ${{ matrix.python-version }}"
@@ -174,14 +152,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14']
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
         exclude:
           - should-release: false
             os: macos-latest
     steps:
-      - uses: ansys/actions/build-wheelhouse@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+      - uses: ansys/actions/build-wheelhouse@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           library-name: ${{ env.PACKAGE_NAME }}
           operating-system: ${{ matrix.os }}
@@ -195,9 +173,10 @@ jobs:
     needs: [check-vulnerabilities, check-actions, doc-build, wheelhouse]
     steps:
       - name: "Build library source and wheel artifacts"
-        uses: ansys/actions/build-library@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/build-library@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           library-name: ${{ env.PACKAGE_NAME }}
+          python-version: ${{ env.MAIN_PYTHON_VERSION }}
 
   doc-deploy-pr:
     name: "Deploy PR documentation"
@@ -208,7 +187,7 @@ jobs:
       pull-requests: write # To post comments with doc links
     needs: build-library
     steps:
-      - uses: ansys/actions/doc-deploy-pr@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+      - uses: ansys/actions/doc-deploy-pr@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -223,7 +202,7 @@ jobs:
     needs: build-library
     steps:
       - name: "Deploy developers documentation"
-        uses: ansys/actions/doc-deploy-dev@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-deploy-dev@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
             cname: ${{ env.DOCUMENTATION_CNAME }}
             token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -243,20 +222,20 @@ jobs:
     steps:
 
       - name: "Release to the private PyPI repository"
-        uses: ansys/actions/release-pypi-private@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/release-pypi-private@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           library-name: ${{ env.PACKAGE_NAME }}
           twine-username: "__token__"
           twine-token: ${{ secrets.PYANSYS_PYPI_PRIVATE_PAT }}
 
       - name: "Download the library artifacts from build-library step"
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ env.PACKAGE_NAME }}-artifacts
           path: ${{ env.PACKAGE_NAME }}-artifacts
 
       - name: "Upload artifacts to PyPI using trusted publisher"
-        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: "https://upload.pypi.org/legacy/"
           print-hash: true
@@ -264,7 +243,7 @@ jobs:
           skip-existing: false
 
       - name: "Release to GitHub"
-        uses: ansys/actions/release-github@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/release-github@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           library-name: ${{ env.PACKAGE_NAME }}
@@ -277,7 +256,7 @@ jobs:
     needs: release
     steps:
       - name: "Deploy stable documentation"
-        uses: ansys/actions/doc-deploy-stable@12ca08fd7f0caa52076cca15c5621482646f8560 # v10.3.1
+        uses: ansys/actions/doc-deploy-stable@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}

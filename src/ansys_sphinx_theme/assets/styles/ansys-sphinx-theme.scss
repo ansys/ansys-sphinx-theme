@@ -8,6 +8,10 @@
 @import "sphinx-gallery";
 @import "whatsnew";
 @import "nbsphinx";
+@import "news_resources";
+@import "overview_sidebar";
+@import "announcement";
+@import "mcp-server";
 
 /*
 * Code cell
@@ -63,4 +67,8 @@ p.rubric {
     color: var(--pst-color-on-surface);
     font-weight: bold;
     opacity: 1;
+}
+
+.highlight span.linenos {
+  opacity: 0.4 !important;
 }

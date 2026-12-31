@@ -1,12 +1,13 @@
 """Sphinx documentation configuration file."""
 
-from datetime import datetime
+from importlib.metadata import version as distribution_version
 import os
 from pathlib import Path
 import subprocess
 from typing import Any, Dict, List
 
 from github import Github
+import plotly.graph_objects as go
 import plotly.io as pio
 import pyvista
 import requests
@@ -25,14 +26,26 @@ from ansys_sphinx_theme import (
 )
 
 pio.renderers.default = "sphinx_gallery"
+
+
+def _plotly_static_export_available() -> bool:
+    """Return ``True`` when Plotly static image export is available."""
+    try:
+        go.Figure().to_image(format="png")
+    except Exception:
+        return False
+    return True
+
+
+PLOTLY_STATIC_EXPORT_AVAILABLE = _plotly_static_export_available()
+
 THIS_PATH = Path(__file__).parent.resolve()
 PYANSYS_LIGHT_SQUARE = (THIS_PATH / "_static" / "pyansys_light_square.png").resolve()
 EXAMPLE_PATH = (THIS_PATH / "examples" / "sphinx_examples").resolve()
 
 # Project information
 project = "ansys_sphinx_theme"
-copyright = f"(c) {datetime.now().year} ANSYS, Inc. All rights reserved"
-author = "ANSYS, Inc."
+author = "Synopsys, Inc. and ANSYS, Inc."
 release = version = __version__
 cname = os.getenv("DOCUMENTATION_CNAME", "sphinxdocs.ansys.com")
 switcher_version = get_version_match(__version__)
@@ -59,6 +72,7 @@ html_context = {
 html_theme_options: dict[str, Any] = {
     "github_url": "https://github.com/ansys/ansys-sphinx-theme",
     "contact_mail": "pyansys.core@ansys.com",
+    "use_edit_page_button": True,
     "additional_breadcrumbs": [
         ("PyAnsys", "https://docs.pyansys.com/"),
     ],
@@ -81,6 +95,20 @@ html_theme_options: dict[str, Any] = {
         "Examples": ["examples/"],
         "Contributing": ["contribute/"],
     },
+    "cheatsheet": {
+        "file": "cheat_sheet/cheat_sheet.qmd",
+        "title": "Ansys Sphinx Theme cheat sheet",
+        "version": f"{version}",
+        "pages": ["index"],
+    },
+    "announcement_banner": [
+        {
+            "message": "From version `1.10.0`, the ansys_sphinx_theme package supports new "
+            "announcement banner features.",
+            "type": "info",
+            "link": "https://sphinxdocs.ansys.com/version/dev/user-guide/options.html#announcement-banner",
+        },
+    ],
 }
 
 
@@ -89,6 +117,7 @@ html_js_files = ["https://cdn.plot.ly/plotly-3.0.1.min.js"]
 
 # Sphinx extensions
 extensions = [
+    "ansys_sphinx_theme",
     "numpydoc",
     "sphinx_design",
     "sphinx.ext.autodoc",
@@ -122,7 +151,7 @@ numpydoc_validation_checks = {
     "RT02",  # The first line of the Returns section should contain only the type
 }
 
-suppress_warnings = ["config.cache"]
+suppress_warnings = ["config.cache", "design.fa-build"]
 
 # The suffix(es) of source filenames.
 source_suffix = ".rst"
@@ -182,7 +211,10 @@ jinja_contexts: dict[str, dict[str, Any]] = {
 
 
 def extract_example_links(
-    repo_fullname: str, path_relative_to_root: str, exclude_files: List[str] = []
+    repo_fullname: str,
+    path_relative_to_root: str,
+    exclude_files: List[str] = [],
+    ref: str = "",
 ) -> List[str]:
     """
     Extract example links from a specific GitHub repository.
@@ -195,6 +227,8 @@ def extract_example_links(
         Path relative to the root of the repository to extract example links from.
     exclude_files : list of str
         A list of files to exclude from the returned example links.
+    ref : str, optional
+        Git reference to read from. Defaults to the repository's default branch.
 
     Returns
     -------
@@ -204,13 +238,15 @@ def extract_example_links(
     token = os.getenv("GITHUB_TOKEN", "")
     g = Github(token) if token else Github()
     repo = g.get_repo(repo_fullname)
-    contents = repo.get_contents(path_relative_to_root)
+    contents = repo.get_contents(path_relative_to_root, ref=ref)
     if not isinstance(contents, list):
         contents = [contents]
     example_links = []
     for content in contents:
         if content.type == "dir":
-            example_links.extend(extract_example_links(repo_fullname, content.path, exclude_files))
+            example_links.extend(
+                extract_example_links(repo_fullname, content.path, exclude_files, ref=ref)
+            )
         elif content.type == "file":
             if content.name not in exclude_files:
                 example_links.append(content.download_url)
@@ -241,9 +277,11 @@ def download_and_process_files(example_links: List[str]) -> List[str]:
         with open(file_path, "wb") as f:  # noqa: PTH123
             response = requests.get(link)
             content = response.content.decode()
-            lines = content.splitlines()
             # Replace the "target" string with the file name in the example files
-            f.write("\n".join([line.replace("target", file_name) for line in lines]).encode())
+            processed_content = "\n".join(
+                line.replace("target", file_name) for line in content.splitlines()
+            )
+            f.write(f"{processed_content}\n\n".encode())
         file_names.append(file_name)
 
     return file_names
@@ -294,6 +332,10 @@ else:
 
     # Gallery of examples
     extensions.extend(["nbsphinx", "sphinx_gallery.gen_gallery"])
+    image_scrapers: tuple[str, ...] = ("pyvista", "matplotlib")
+    if PLOTLY_STATIC_EXPORT_AVAILABLE:
+        image_scrapers += ("plotly.io._sg_scraper.plotly_sg_scraper",)
+
     sphinx_gallery_conf = {
         # path to your examples scripts
         "examples_dirs": ["examples/sphinx-gallery/"],
@@ -304,7 +346,7 @@ else:
         # Remove the "Download all examples" button from the top level gallery
         "download_all_examples": False,
         # Modules for which function level galleries are created.  In
-        "image_scrapers": ("pyvista", "matplotlib", "plotly.io._sg_scraper.plotly_sg_scraper"),
+        "image_scrapers": image_scrapers,
         "default_thumb_file": str(PYANSYS_LIGHT_SQUARE),
     }
     pyvista.BUILDING_GALLERY = True
@@ -328,6 +370,7 @@ Download this example as a :download:`Jupyter notebook </{{ env.docname }}.ipynb
         "executablebooks/sphinx-design",
         "docs/snippets/rst",
         exclude_files=["article-info.txt"],
+        ref=f"v{distribution_version('sphinx-design')}",
     )
     file_names = download_and_process_files(example_links)
 

@@ -1,24 +1,18 @@
-# Copyright (C) 2021 - 2026 ANSYS, Inc. and/or its affiliates.
-# SPDX-License-Identifier: MIT
+# Copyright (C) 2021 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Module to configure whatsnew options and layer the what's new content on the documentation.
 
@@ -28,7 +22,7 @@ from the changelog document, and layer the what's new content on the documentati
 
 import pathlib
 import re
-from typing import Iterator
+from typing import Any, Iterator
 
 from docutils import nodes
 from sphinx.application import Sphinx
@@ -71,7 +65,7 @@ def get_whatsnew_options(app: Sphinx) -> tuple:
     changelog_file = whatsnew_options.get("changelog_file_name")
 
     # The source directory of the documentation: {repository_root}/doc/source
-    doc_src_dir = app.env.srcdir
+    doc_src_dir = app.srcdir
 
     if whatsnew_file is not None:
         whatsnew_file = pathlib.Path(doc_src_dir) / whatsnew_file
@@ -503,17 +497,12 @@ def extract_whatsnew(app: Sphinx, doctree: nodes.document, docname: str) -> None
     changelog_file = changelog_file.stem
     doctree = app.env.get_doctree(changelog_file)
     docs_content = doctree.traverse(nodes.section)
-    html_title = app.config.html_title or app.config.html_short_title or app.config.project
 
     if not docs_content:
         return
 
-    whatsnew = []
-    # Initialize the whatsnew attribute if it doesn't exist
-    if not hasattr(app.env, "whatsnew"):
-        app.env.whatsnew = []  # type: ignore[attr-defined]
-    else:
-        app.env.whatsnew = []  # type: ignore[attr-defined]
+    whatsnew: list[Any] = []
+    setattr(app.env, "whatsnew", whatsnew)
 
     # Get a list of nodes whose ids start with "version" that contain "What's new" sections
     versions_nodes = []
@@ -557,7 +546,7 @@ def extract_whatsnew(app: Sphinx, doctree: nodes.document, docname: str) -> None
                 children = children[:sidebar_no_of_contents]
 
         contents = {
-            "title": f"{html_title} {version_title}",
+            "title": f"{version_title}",
             "title_url": f"{changelog_file}.html#{version_node.get('ids')[0]}",
             "children": children,
             "url": f"{changelog_file}.html#{whatsnew_nodes[0]['ids'][0]}",

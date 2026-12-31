@@ -15,6 +15,10 @@
 
 :root {
   /** Ansys specific changes to the theme */
+  --pst-header-height: 5rem;
+  /* Keep the article header independent of the taller navigation bar. */
+  --pst-header-article-height: calc(4rem * 2 / 3);
+
   /**
   * Ansys Font family
   *
@@ -88,7 +92,8 @@
 
 }
 
-html[data-theme="light"] {
+html[data-theme="light"],
+html[data-mode="light"] {
   /**
   * main colors
   */
@@ -250,7 +255,8 @@ html[data-theme="light"] {
   --ast-border-sphinx-gallery-tag-active: 1px solid #686868;
 }
 
-html[data-theme="dark"] {
+html[data-theme="dark"],
+html[data-mode="dark"] {
   /**
   * main colors
   */

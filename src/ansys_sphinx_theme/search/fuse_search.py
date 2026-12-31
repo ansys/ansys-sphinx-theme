@@ -1,27 +1,22 @@
-# Copyright (C) 2021 - 2026 ANSYS, Inc. and/or its affiliates.
-# SPDX-License-Identifier: MIT
+# Copyright (C) 2021 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Module for generating search indices."""
 
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import re
@@ -102,6 +97,7 @@ class SearchIndex:
                     "title": section_title,
                     "text": clean_text,
                     "anchor_id": section_anchor_id,
+                    "type": "section",
                 }
             )
 
@@ -128,6 +124,7 @@ class SearchIndex:
                             "title": anchor_title,
                             "text": element.astext(),
                             "anchor_id": anchor_id,
+                            "type": "desc",
                         }
                     )
 
@@ -173,17 +170,23 @@ class SearchIndex:
 
     @property
     def indices(self):
-        """Generate indices for each section."""
+        """Generate indices for each section.
+
+        Nothing is generated for documents excluded by the ``search_filters`` option.
+        """
+        object_id = filter_search_documents(self.filter_options, self.doc_name, self.parent_title)
+        if object_id is None:
+            return
+        self.object_id = object_id
         for section in self.sections:
             breadcrumbs = self.generate_breadcrumbs(section["title"])
-            self.object_id = filter_search_documents(
-                self.filter_options, self.doc_name, self.parent_title
-            )
             yield {
                 "objectID": self.object_id,
                 "href": f"{self.doc_path}#{section['anchor_id']}",
                 "title": breadcrumbs,
+                "section": section["title"],
                 "text": section["text"],
+                "weight": 1.0 if section["type"] == "section" else 0.9,
             }
 
 
@@ -192,15 +195,45 @@ def _title_to_anchor(title: str) -> str:
     return re.sub(r"[^\w\s-]", "", title.lower().strip().replace(" ", "-"))
 
 
+def _matches_filter_pattern(pattern: str, doc_name: str) -> bool:
+    """Return whether a document name matches a search filter pattern.
+
+    A pattern ending with ``/`` matches a folder and the page of the same name
+    (``examples/`` matches ``examples`` and ``examples/table``). A pattern with
+    wildcards (``*``, ``?``, ``[]``) is matched as a glob on the whole document
+    name. Any other pattern matches that page, or the folder of the same name.
+    """
+    pattern = pattern.strip()
+    if any(char in pattern for char in "*?["):
+        return fnmatchcase(doc_name, pattern)
+    folder = pattern.rstrip("/")
+    return doc_name == folder or doc_name.startswith(f"{folder}/")
+
+
 def filter_search_documents(filters, doc_name, doc_title):
-    """Filter search documents based on the provided filters."""
+    """Return the search filter label of a document.
+
+    Parameters
+    ----------
+    filters : dict or None
+        Mapping of filter labels to lists of folders, pages or glob patterns.
+    doc_name : str
+        Name of the document.
+    doc_title : str
+        Label used when no filters are configured.
+
+    Returns
+    -------
+    str or None
+        The matching filter label, ``doc_title`` when no filters are configured,
+        or ``None`` when filters are configured and the document matches none of them.
+    """
     if not filters:
         return doc_title
-    for display_doc_name, doc_names in filters.items():
-        for value in doc_names:
-            if doc_name.startswith(value.rstrip("/")):
-                return display_doc_name
-    return doc_title
+    for display_doc_name, patterns in filters.items():
+        if any(_matches_filter_pattern(pattern, doc_name) for pattern in patterns):
+            return display_doc_name
+    return None
 
 
 def create_search_index(app, exception):

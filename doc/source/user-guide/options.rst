@@ -6,6 +6,29 @@ HTML theme options
 In the Sphinx configuration (``conf.py``) file in the ``doc`` directory, you can use the
 ``html_theme_options`` dictionary to customize the Ansys Sphinx theme.
 
+Table of contents
+-----------------
+
+.. table::
+   :class: datatable
+
+   ===========================================  ==============  ==========================================================================================
+   Option                                       Type            Description
+   ===========================================  ==============  ==========================================================================================
+   :ref:`show_breadcrumbs`                      bool            Show breadcrumbs at the top of each page.
+   :ref:`add_hide_icons_in_navbar`              list            Add and hide icons in the navigation bar.
+   :ref:`static_search`                         list            Additional static search options to customize the search experience.
+   :ref:`cheat_sheets`                          list            Add a cheat sheet to the left navigation pane of your documentation.
+   :ref:`whats_new`                             list            Show a "What's new" section in the left navigation pane.
+   :ref:`news_resources`                        dict            Show a filterable news and resources page and add a link to it in the left navigation pane.
+   :ref:`secondary_sidebar`                     list            Control the secondary sidebar on each page.
+   :ref:`navigation_bar_dropdown`               list            Add a dropdown navigation bar to the top of your documentation.
+   :ref:`announcement_banner`                   list            Add an announcement banner to the top of your documentation pages.
+   :ref:`mcp_server`                            dict            Promote an MCP server on the landing page with a banner linking to its repository.
+   ===========================================  ==============  ==========================================================================================
+
+.. _show_breadcrumbs:
+
 Show breadcrumbs
 ----------------
 
@@ -50,6 +73,7 @@ include ``|version|`` in the title:
 
    html_short_title = html_title = "Ansys Sphinx Theme |version|"
 
+.. _add_hide_icons_in_navbar:
 
 Add and hide icons in the navigation bar
 ----------------------------------------
@@ -108,6 +132,8 @@ If you want to hide all icons, use the ``show_icons`` Boolean variable:
         ...
     }
 
+.. _static_search:
+
 Static search options
 ----------------------
 
@@ -132,8 +158,61 @@ To exclude files or directories from the search index, you can use the
 of strings representing the directories or files to exclude from the search
 index.
 
-Here is an example of how to add the ``static_search`` dictionary to the
-``html_theme_options`` dictionary:
+Search result ranking
+~~~~~~~~~~~~~~~~~~~~~
+
+By default, the theme assigns the following Fuse.js field weights so that
+section headings and page titles rank over the body text:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Field
+     - Default weight
+     - Description
+   * - ``section``
+     - 3
+     - Section heading extracted from the page.
+   * - ``title``
+     - 3
+     - Full breadcrumb title of the page.
+   * - ``text``
+     - 1
+     - Body text of the section.
+   * - ``objectID``
+     - 0.5
+     - Internal document identifier.
+
+You can override the weights by supplying a ``keys`` list in ``static_search``:
+
+.. code-block:: python
+
+    html_theme_options = {
+        "static_search": {
+            "keys": [
+                {"name": "section", "weight": 5},
+                {"name": "title", "weight": 3},
+                {"name": "text", "weight": 1},
+                {"name": "objectID", "weight": 0.5},
+            ],
+        },
+    }
+
+The ``includeScore`` and ``includeMatches`` options are enabled by default so
+that match highlighting and relevance sorting work out of the box. You can
+turn off these options if you do not need that information:
+
+.. code-block:: python
+
+    html_theme_options = {
+        "static_search": {
+            "includeScore": False,
+            "includeMatches": False,
+        },
+    }
+
+Here is a full example combining the most commonly used options:
 
 .. code-block:: python
 
@@ -150,20 +229,8 @@ Here is an example of how to add the ``static_search`` dictionary to the
 .. note::
 
     All other options are available in the `Fuse.js documentation <https://fusejs.io/api/options.html>`_.
-
-Here is an example of how to add the ``static_search`` dictionary to the
-``html_theme_options`` dictionary:
-
-.. code-block:: python
-
-    html_theme_options = {
-        "static_search": {
-            "threshold": 0.5,
-            "limit": 10,
-            "minMatchCharLength": 1,
-            "delay": 300,
-        },
-    }
+    Any key you set takes precedence over the theme defaults; values you omit
+    are filled in automatically.
 
 
 .. note::
@@ -204,17 +271,25 @@ This key should be a dictionary where each key is the name of the source and the
 .. code-block:: python
 
     html_theme_options = {
-        "search_extra_sources":
-        {
+        "search_extra_sources": {
             "PyMAPDL": "https://mapdl.docs.pyansys.com/version/stable/",
             "PyAnsys": "https://docs.pyansys.com/version/stable/",
-        }
+        },
+    }
 
 Search filters
 ^^^^^^^^^^^^^^
 
 To organize and group search results, you can define custom filters using the ``search_filters`` key.
-This key should be a dictionary where each key represents a filter label and the corresponding value is a list of directories or file paths that belong to that filter.
+This key should be a dictionary where each key represents a filter label and the corresponding value is a list of folders, pages, or glob patterns that belong to that filter.
+
+- ``"examples/"`` matches the ``examples`` page and every page inside the ``examples`` folder.
+- ``"changelog"`` matches only the ``changelog`` page (or a folder with that name).
+- ``"examples/api/*"`` is a glob pattern (``*``, ``?`` and ``[]`` are supported) matched against the whole document name.
+
+When ``search_filters`` is defined, only the documents that match at least one filter are searchable.
+To keep a page out of the search results, do not list it in any filter. To exclude a page that
+matches a filter, use ``files_to_exclude`` in the ``static_search`` dictionary.
 
 **Example:**
 
@@ -241,6 +316,7 @@ The search filters are displayed as below:
    :alt: Search filters
 
 
+.. _cheat_sheets:
 
 Cheat sheets
 ------------
@@ -251,9 +327,9 @@ add it to the left navigation pane of your documentation.
 In the ``html_theme_options`` dictionary, you add a child dictionary named ``cheatsheet``
 that contain these keys, in the order given:
 
-#. ``file``: File name including the extension of the cheat sheet. If the file is inside a directory,
+#. ``file``: filename including the extension of the cheat sheet. If the file is inside a directory,
    include the directory name relative to the root of the documentation. For example, if the cheat sheet
-   is in the ``getting_started`` directory, the file name is ``getting_started/cheat_sheet.qmd``.
+   is in the ``getting_started`` directory, the filename is ``getting_started/cheat_sheet.qmd``.
 #. ``title``: Title of the cheat sheet to be displayed in the left navigation pane.
 #. ``pages``: List of names for the pages to include the cheat sheet on. If no value is provided,
    the cheat sheet is displayed only on the main ``index.html`` file.
@@ -266,7 +342,7 @@ Here is an example of how to add the ``cheatsheet`` dictionary to the `html_them
     html_theme_options = (
         {
             "cheatsheet": {
-                "file": "<file name including the extension of the cheat sheet>",
+                "file": "<filename including the extension of the cheat sheet>",
                 "title": "<title of the cheat sheet>",
                 "version": "<version of the cheat sheet>",
                 "pages": "<list of names for the pages to include the cheat sheet on>",  # Optional
@@ -296,6 +372,7 @@ main ``index.rst`` file and the ``learning.rst`` file in its "Getting started" s
     the theme is using `pdf2image`. So you should have the ``poppler`` package installed in your system.
     For more information, see the `pdf2image documentation <https://pypi.org/project/pdf2image/>`_.
 
+.. _whats_new:
 
 What's new section
 ------------------
@@ -398,6 +475,154 @@ The following images show a sample "What's new" section and sidebar in the chang
     shown first in the left navigation pane, followed by the **What's new** section to maintain
     sidebar consistency.
 
+.. _news_resources:
+
+News and resources section
+--------------------------
+
+Use the "News and resources" section to publish a filterable list of videos, blog posts, events, and other news on a dedicated page, with a link to it in the left navigation pane.
+
+Define entries
+~~~~~~~~~~~~~~
+
+Define each entry with the ``news-item`` directive. The directive body is the description
+of the entry. It is rendered as plain text, so RST markup is not interpreted.
+
+.. code-block:: rst
+
+    .. news-item::
+        :type: Video
+        :title: PyAnsys 2025 R1 walkthrough
+        :author: PyAnsys Team
+        :date: 2025-01-15
+        :link: https://example.com/video
+
+        Full support for the new solver API and improved mesh handling.
+
+The directive supports the following options:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 12 73
+
+   * - Option
+     - Required
+     - Description
+   * - ``type``
+     - Yes
+     - Category of the entry. Any value is accepted and is matched case-insensitively.
+       ``Video``, ``Blog``, ``Event``, and ``News`` have their own badge color. Any other
+       value, such as ``Webinar``, uses a neutral badge. See
+       :ref:`news_resources_custom_badge` to set the color of a custom type.
+   * - ``title``
+     - Yes
+     - Title of the entry.
+   * - ``author``
+     - Yes
+     - Author name.
+   * - ``date``
+     - Optional
+     - Free-form string, such as ``2025-01-15``. Entries with a date are sorted by this
+       value, newest first, and listed before entries without a date. Entries with the same
+       date, and entries without a date, keep the order of the RST file. Use a sortable
+       format such as ISO 8601.
+   * - ``link``
+     - Optional
+     - URL that the title links to. Only ``http`` and ``https`` URLs are rendered as links.
+       Other schemes are ignored and a warning is emitted.
+
+Display the entries
+~~~~~~~~~~~~~~~~~~~
+
+Entries are collected per page and rendered as a card list on the same page where they are
+defined. The list includes **Type** and **Author** filters and is paginated with 10 entries per page.
+
+Place the ``news-resources-table`` directive where the list should appear:
+
+.. code-block:: rst
+
+    .. news-resources-table::
+
+If the directive is omitted, the list is appended automatically to the end of any page that
+contains ``news-item`` directives. Because each page only shows its own entries, define all
+entries on the page that you want to show as the news and resources page.
+
+.. _news_resources_custom_badge:
+
+Style a custom type
+~~~~~~~~~~~~~~~~~~~
+
+To set the badge color of a type, including a custom one, add a ``badge_colors`` dictionary to
+the ``news_resources`` option in ``conf.py``. Keys are types (case-insensitive) and values are
+CSS colors (hex, named, or ``rgb()``/``hsl()``):
+
+.. code-block:: python
+
+    html_theme_options = {
+        "news_resources": {
+            "link": "news_resources",
+            "badge_colors": {
+                "webinar": "#d8c5f0",
+                "video": "#ffb347",  # overrides the default color
+            },
+        },
+    }
+
+Invalid colors are ignored and a warning is emitted.
+
+Enable the sidebar link
+~~~~~~~~~~~~~~~~~~~~~~~
+
+To add the link to the left navigation pane, add the following dictionary to ``html_theme_options``:
+
+.. code-block:: python
+
+    html_theme_options = {
+        "news_resources": {
+            "link": "news_resources",
+            "pages": ["index"],
+            "title": "News & Resources",
+        },
+    }
+
+The dictionary contains the following keys:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 12 73
+
+   * - Key
+     - Required
+     - Description
+   * - ``link``
+     - Yes
+     - Document name, without the extension and relative to the ``doc/source`` directory, of
+       the page that contains the entries. For example, ``news_resources`` for
+       ``news_resources.rst``. If it is missing, a warning is emitted and the link is not valid.
+   * - ``pages``
+     - Optional
+     - List of document names (or a single name) where the link is shown. The default is
+       ``["index"]``.
+   * - ``title``
+     - Optional
+     - Title of the sidebar link. The default is ``"News & Resources"``.
+   * - ``badge_colors``
+     - Optional
+     - Dictionary mapping an entry type to a badge color. See
+       :ref:`news_resources_custom_badge`.
+
+The link is shown in the overview sidebar, which also contains the package home link, and
+the **Cheat sheet** and **What's new** entries when they are configured. This sidebar is always
+shown on the ``index`` page and on the page set in ``link``.
+
+.. note::
+
+    For non-HTML builders, such as LaTeX, the ``news-item`` and ``news-resources-table``
+    directives are still parsed, but the page set in ``link`` is excluded from the build
+    (as ``<link>.rst``).
+
+.. _navigation_bar_dropdown:
+
 Navigation bar dropdown
 ------------------------
 This theme supports dropdown navigation bars. The layout is declared using a YAML file contained at any level in the ``doc/source`` directory.
@@ -443,6 +668,9 @@ Each entry in the YAML file may include the following fields:
 .. warning::
 
     You must declare the complete layout of the dropdown navigation bar in the YAML file. Sphinx does not resolve it automatically.
+
+
+.. _secondary_sidebar:
 
 Secondary sidebar
 -----------------
@@ -557,3 +785,111 @@ the ``conf.py`` file, add the following metadata at the very top of the file:
     Page title
     ==========
     ...
+
+.. _announcement_banner:
+
+Announcement banner
+-------------------
+
+The Ansys Sphinx Theme supports announcement banners that can be displayed at the top of documentation pages. These banners can be used to communicate important information, such as product updates, deprecation notices, maintenance alerts, or other announcements.
+
+To configure an announcement banner, use the ``announcement_banner`` option in the ``html_theme_options`` dictionary of your ``conf.py`` file. This option accepts a list of announcement dictionaries, as shown in the following example:
+
+.. code:: python
+
+    html_theme_options = {
+        "announcement_banner": [
+            {
+                "message": "Welcome to the Ansys Sphinx Theme documentation!",
+                "type": "info",
+            },
+            {
+                "message": "This release is deprecated. Please upgrade.",
+                "type": "warning",
+                "link": "https://docs.pyansys.com/version/stable/",
+            },
+            {
+                "message": "Critical security patch required.",
+                "type": "error",
+            },
+            {
+                "message": "New features available in the latest release.",
+                "type": "success",
+            },
+        ],
+    }
+
+Each announcement supports the following keys:
+
+- ``message``: Text displayed in the announcement banner.
+- ``type``: Type of announcement. Supported values are:
+
+  - ``info``: Informational messages.
+  - ``success``: Successful operations or positive updates.
+  - ``warning``: Warnings or deprecation notices.
+  - ``error``: Critical alerts or issues requiring immediate attention.
+
+- ``link`` *(optional)*: URL associated with the announcement. When provided,
+  the banner message becomes clickable and directs users to the specified URL for additional information.
+
+Announcement banners follow this priority order: **Error > Warning > Success > Info**.
+When multiple announcement types are configured, the banner adopts the highest-priority type. For instance,
+if both Error and Warning announcements are available, the landing page banner  displays with the Error styling.
+
+The order of the announcements in the list determines their display order, with the first announcement appearing at the top of the banner.
+
+For example, for the configuration above, below is how the announcement banner appears in the documentation:
+
+.. image:: ../_static/announcement_banner.png
+    :alt: Announcement banner
+
+When the user clicks on the ``view`` button, the banner expands to show all announcements in the order they are defined in the configuration.
+
+.. image:: ../_static/announcement_banner_expanded.png
+    :alt: Expanded announcement banner
+
+.. _mcp_server:
+
+MCP server banner
+-----------------
+
+Many Ansys libraries provide a companion `Model Context Protocol (MCP) <https://modelcontextprotocol.io/>`_
+server that exposes library functionality to AI assistants and tools.
+To promote the MCP server from your library's documentation landing page, add the
+``mcp_server`` dictionary to ``html_theme_options`` in your ``conf.py`` file:
+
+.. code-block:: python
+
+    html_theme_options = {
+        ...,
+        "mcp_server": {
+            "url": "https://github.com/ansys/pymechanical-mcp",
+            "project_name": "PyMechanical MCP Server",
+        },
+    }
+
+The dictionary supports the following keys:
+
+- ``url`` *(required)*: URL pointing to the MCP server repository or documentation.
+- ``project_name`` *(optional)*: Human-readable name for the MCP server. Defaults to
+  ``"MCP Server"`` if not provided.
+
+When configured, a banner is displayed at the top of the documentation landing page
+(``index.html``). The banner includes:
+
+- A brief description inviting users to connect their AI assistant to the library.
+- A **Learn more** link that opens the configured ``url`` in a new tab.
+
+The banner is shown **only on the landing page** and does not appear on any other page.
+
+Example configuration for ``PyMechanical``:
+
+.. code-block:: python
+
+    html_theme_options = {
+        "github_url": "https://github.com/ansys/pymechanical",
+        "mcp_server": {
+            "url": "https://github.com/ansys/pymechanical-mcp",
+            "project_name": "PyMechanical MCP Server",
+        },
+    }
