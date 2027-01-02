@@ -59,7 +59,7 @@ repos:
 
 # Do not use this tool with proprietary ansys source code.
 - repo: "https://github.com/djlint/djLint"
-  rev: 83bf7c4c28c4cb9d99d063fbbb5e337f033f8db6  # frozen: v1.54.9
+  rev: 063ecabe034f1e798fa108c0b2807d94a162077b  # frozen: v1.54.15
   hooks:
     - id: djlint-jinja
       types_or: ["html"]
